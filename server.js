@@ -127,6 +127,21 @@ const STAT_FILE = path.join(__dirname, 'stats.json');
 let stats = {}; try { stats = JSON.parse(fs.readFileSync(STAT_FILE, 'utf8')) || {}; } catch (e) {}
 let statT = null;
 function dayKey() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+// 방문자 집계: 페이지(HTML) 요청만, 봇 제외. IP는 저장하지 않고 그날만 쓰는 무작위 솔트로 해시해 '오늘 처음 온 사람'만 셈
+let visDay = '', visSalt = '', visSeen = new Set();
+function countVisit(req, rel) {
+  const ua = String(req.headers['user-agent'] || '');
+  if (!ua || /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|axios|node-fetch|render/i.test(ua)) return;
+  const d = dayKey(); if (d !== visDay) { visDay = d; visSalt = crypto.randomBytes(16).toString('hex'); visSeen = new Set(); }
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const h = crypto.createHash('sha256').update(visSalt + ip + ua).digest('hex').slice(0, 16);
+  const day = (stats[d] = stats[d] || {}); const v = (day.visit = day.visit || {});
+  v.pv = (v.pv || 0) + 1; if (!visSeen.has(h)) { visSeen.add(h); v.uv = (v.uv || 0) + 1; }
+  const sec = (rel.split('/')[1] || 'home').replace(/\.html$/, '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'home';
+  const pk = 'p_' + sec.replace(/-/g, '_').toLowerCase(); if (Object.keys(v).length < 80 || v[pk]) v[pk] = (v[pk] || 0) + 1;
+  const ref = String(req.headers.referer || ''); const m = ref.match(/^https?:\/\/([^/]+)/); if (m && !/aptgame\.kr$/.test(m[1])) { const rk = 'r_' + m[1].replace(/^www\./, '').replace(/[^a-z0-9]/gi, '_').slice(0, 30).toLowerCase(); if (Object.keys(v).length < 80 || v[rk]) v[rk] = (v[rk] || 0) + 1; }
+  clearTimeout(statT); statT = setTimeout(() => fs.writeFile(STAT_FILE, JSON.stringify(stats), () => {}), 2000);
+}
 function addStat(g, ev, k) {
   if (!/^[a-z]{2,20}$/.test(g) || !/^[a-z_]{2,30}$/.test(ev)) return false;
   const d = dayKey(), key = k && /^[a-z0-9_]{1,30}$/.test(k) ? ev + ':' + k : ev;
@@ -331,6 +346,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/sashin') { res.writeHead(301, { Location: '/sashin/' }); return res.end(); }
   if (p === '/toss') { res.writeHead(301, { Location: '/toss/' }); return res.end(); }
   if (p === '/seoul') { res.writeHead(301, { Location: '/seoul/' }); return res.end(); }
+  if (req.method === 'GET' && (p.endsWith('/') || p.endsWith('.html')) && !p.startsWith('/hq') && !p.startsWith('/toss')) { try { countVisit(req, p); } catch (e) {} }
   if (p.startsWith('/johapjang/') && !p.includes('..')) {
     const rest = p.slice('/johapjang/'.length).replace(/^index\.html$/, '');
     const local = p.endsWith('/') ? p + 'index.html' : p;
