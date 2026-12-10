@@ -308,7 +308,8 @@ function drawMM() {
   const k = lvKey(); if (mmKey !== k || !mmThumb) { mmKey = k; mmThumb = document.createElement('canvas'); mmThumb.width = Math.round(W * sc); mmThumb.height = Math.round(H * sc); const tg = mmThumb.getContext('2d'); tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high'; if (ground.gimg && okI(ground.gimg.im)) { const { im, k: kk } = ground.gimg; tg.drawImage(im, 0, 0, W * T / kk, H * T / kk, 0, 0, mmThumb.width, mmThumb.height); } tg.drawImage(ground, 0, 0, mmThumb.width, mmThumb.height); }
   g.drawImage(mmThumb, ox, oy); g.save(); g.translate(ox, oy); drawFog(g, W * sc, H * sc);
   const dot = (x, y, col, r) => { g.fillStyle = col; g.beginPath(); g.arc(x * sc, y * sc, r * DPR, 0, 7); g.fill(); };
-  if (!INDOOR) { for (const f of FAC) dot(f.ex + .5, f.ey + .5, f.done ? '#5de0a0' : '#ffd84d', 3); if (gateOpen) dot((GATE_X0 + GATE_X1 + 1) / 2, GATE_Y + .5, '#5dff9a', 4); }
+  if (!INDOOR) { const vo = VIS.out; for (const it of ITEMS) if (WPN[it.k] && !it.got && vo && vo[it.y * W + it.x]) dot(it.x + .5, it.y + .5, '#ff5a5a', 2);
+    for (const f of FAC) dot(f.ex + .5, f.ey + .5, f.done ? '#5de0a0' : '#ffd84d', 3); if (gateOpen) dot((GATE_X0 + GATE_X1 + 1) / 2, GATE_Y + .5, '#5dff9a', 4); }
   else { for (const e of INDOOR.lv.exits) dot((e.x0 + e.x1 + 1) / 2, (e.y0 + e.y1 + 1) / 2, e.to === 'out' ? '#5de0a0' : '#ffd84d', 3); const v = VIS[k]; for (const it of ITEMS) if ((it.k === 'mo' && !it.gone) || it.k === 'key') if (v && v[it.y * W + it.x]) dot(it.x + .5, it.y + .5, it.k === 'key' ? '#ffe14a' : '#c08aff', 2.4); }
   const tg = target(); if (tg) { g.fillStyle = '#ffe14a'; g.font = `900 ${10 * DPR}px sans-serif`; g.textAlign = 'center'; g.fillText('★', tg.x * sc, tg.y * sc + 3 * DPR); }
   g.fillStyle = '#4fa3ff'; g.strokeStyle = '#fff'; g.lineWidth = DPR; g.beginPath(); g.arc(P.x * sc, P.y * sc, 3.5 * DPR, 0, 7); g.fill(); g.stroke(); g.restore();
@@ -498,7 +499,8 @@ function newGame() {
   for (let i = 0; i < 16; i++) { const p = freeTile(null, 4); if (tile(p.x, p.y) === GR) { HIDES.push({ x: p.x, y: p.y, k: 'bin' }); M[p.y * W + p.x] = PATH; } }
   Z = []; GH = []; ITEMS = []; fuses = 0; gateOpen = false; revived = false; spawnT = 0; finalT = 0; pendingFinal = false; hideHome = 0; midT = 0; midSaid = 0; killer = ''; for (const f of FAC) { f.seen = 0; f.ms = null; f.lvs = null; f.lv = null; }
   placeFacilities(); INDOOR = null; OUT = null; pendingAlarm = false; lastTile = '';
-  for (const [k, n] of [['bat', 13], ['drink', 10], ['shoe', 6], ['deed', 5], ['lamp', 5], ['chicken', 6], ['ext', 4], ['club', 4], ['umb', 4]]) for (let i = 0; i < n; i++) ITEMS.push({ ...freeTile(null, 6), k });
+  for (const [k, n] of [['bat', 13], ['drink', 10], ['shoe', 6], ['deed', 5], ['lamp', 5], ['chicken', 6], ['ext', 6], ['club', 9], ['umb', 9]]) for (let i = 0; i < n; i++) ITEMS.push({ ...freeTile(null, 6), k });
+  { const st = [[2, 0], [-2, 0], [0, 2], [0, -2], [3, 0], [-3, 0]].map(([dx, dy]) => ({ x: START.x + dx, y: START.y + dy })).find(t => !SOLID.has(M[t.y * W + t.x])); if (st) ITEMS.push({ ...st, k: 'club' }); } // 시작하자마자 보이는 무기 1개
   for (let i = 0; i < 10; i++) addZombie(12, i % 2 ? 'ttd' : 'yg');
   for (let i = 0; i < 2; i++) { const lead = addZombie(14, 'ij'); for (let j = 0; j < 2; j++) { const f = addZombie(0, 'ij'); Object.assign(f, mkWalker(lead.tx, lead.ty, 'down')); f.lead = lead; } }
   for (let i = 0; i < 3; i++) addGhost();
@@ -775,7 +777,7 @@ function drawItem(it, x, y) {
   if (it.k === 'mo') { const c = it.t === 'sw' ? (it.on ? 'rgba(255,230,120,.55)' : 'rgba(255,120,80,.4)') : 'rgba(192,138,255,.45)'; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y - 4 + b, 15, 0, 7); ctx.fill(); ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.ic, x, y - 4 + b);
     if (Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y) < 5) { ctx.font = '800 9px sans-serif'; const lw = ctx.measureText(it.lab).width + 10; ctx.fillStyle = 'rgba(20,10,30,.85)'; ctx.fillRect(x - lw / 2, y - 30 + b, lw, 13); ctx.fillStyle = '#e8dcff'; ctx.fillText(it.lab, x, y - 23 + b); } return; }
   if (it.k === 'key') { ctx.fillStyle = `rgba(255,216,77,${.35 + .2 * Math.sin(now * 5)})`; ctx.beginPath(); ctx.arc(x, y - 4 + b, 17, 0, 7); ctx.fill(); if (it.fuse && spr('fuse', x, y + 8 + b, 26)) return; ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.ic, x, y - 4 + b); return; }
-  if (WPN[it.k]) { ctx.fillStyle = `rgba(255,90,90,${.3 + .15 * Math.sin(now * 6)})`; ctx.beginPath(); ctx.arc(x, y - 4 + b, 15, 0, 7); ctx.fill(); ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(WPN[it.k].ic, x, y - 4 + b); return; }
+  if (WPN[it.k]) { ctx.fillStyle = `rgba(255,70,70,${.35 + .2 * Math.sin(now * 6)})`; ctx.beginPath(); ctx.arc(x, y - 4 + b, 20, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(WPN[it.k].ic, x, y - 4 + b); return; }
   const nm = it.k === 'fuse' ? 'fuse' : 'it_' + it.k; if (spr(nm, x, y + 8 + b, it.k === 'fuse' ? 26 : 22)) return;
   ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText({ fuse: '⚡', bat: '🔋', drink: '🥤', shoe: '👟', deed: '📄', lamp: '🔦', chicken: '🍗', ext: '🧯', club: '🏏', umb: '☂️' }[it.k], x, y - 4 + b);
 }
