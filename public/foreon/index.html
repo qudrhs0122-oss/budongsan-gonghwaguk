@@ -99,7 +99,7 @@ a{color:#9ec5ff}
     <button class="hs" data-m="rec" style="left:41%;top:84.4%;width:19.8%;height:8%" aria-label="탈출 기록"></button>
     <button class="hs" data-m="set" style="left:60.8%;top:84.4%;width:18%;height:8%" aria-label="설정"></button>
     <button class="chip" data-m="shop" style="left:3%;top:2%">🛒 상점</button>
-    <button class="chip" data-m="don" style="right:3%;top:2%">💛 응원하기</button>
+    <button class="chip" data-m="don" id="chipDon" style="right:3%;top:2%">💛 응원하기</button>
     <p class="best" id="best"></p>
   </div>
 </div>
@@ -256,13 +256,13 @@ function misPlace(f, key, sp) {
     if (key === 'sauna') { if (!st.no) { st.nums = [3, 7, 12, 21, 28].sort(() => Math.random() - .5).slice(0, 4); st.no = st.nums[ri(0, 3)]; } farSpots(4, sp, 8).forEach((p, i) => mo({ ...p, t: 'lock', no: st.nums[i], ic: '🗄️', lab: st.nums[i] + '번 락커' })); } }
 }
 function misText(f) {
-  const m = misOf(f), st = f && f.ms; if (!m) return ''; if (f.done) return `✅ 미션 완료 — 🚪 출구로 나가요`;
+  const m = misOf(f), st = f && f.ms; if (!m) return ''; const gh = window.IAPF && IAPF.guide() && !f.done && st ? (m.t === 'code' && st.code ? ` · 📖 비번 <b>${st.code}</b>` : m.t === 'locker' && st.no ? ` · 📖 <b>${st.no}번</b>` : '') : ''; if (f.done) return `✅ 미션 완료 — 🚪 출구로 나가요`;
   if (st && st.ready) return `🧩 미션 완료! <b>${f.item.ic} ${f.item.nm}</b>을(를) 챙겨요`;
   const g = st ? st.got : 0;
-  if (m.t === 'code') return `🧩 ${m.title}<br>${m.clue.ic} ${g}/${m.clue.n}${st && st.digits.length ? ' · 알아낸 숫자: <b>' + st.digits.map((d, i) => st['k' + i] ? d : '?').join(' ') + '</b>' : ''}`;
+  if (m.t === 'code') return `🧩 ${m.title}${gh}<br>${m.clue.ic} ${g}/${m.clue.n}${st && st.digits.length ? ' · 알아낸 숫자: <b>' + st.digits.map((d, i) => st['k' + i] ? d : '?').join(' ') + '</b>' : ''}`;
   if (m.t === 'collect') return `🧩 ${m.title}<br>${m.clue.ic} <b>${g}/${m.clue.n}</b>`;
   if (m.t === 'order') return `🧩 ${m.title}<br>다음: <b>${'①②③④'[st ? st.seq : 0]}</b>`;
-  if (m.t === 'locker') return `🧩 ${m.title}<br>${st && st.knows ? '락커 번호: <b>' + st.no + '번</b>' : '📝 메모를 먼저 찾아요'}`;
+  if (m.t === 'locker') return `🧩 ${m.title}${gh}<br>${st && st.knows ? '락커 번호: <b>' + st.no + '번</b>' : '📝 메모를 먼저 찾아요'}`;
 }
 function misReward(f, at) { const st = f.ms; st.ready = 1; const p = at || st.rew || { x: P.tx, y: P.ty }; ITEMS.push({ ...p, k: 'key', nm: f.item.nm, ic: f.item.ic, fuse: f.item.fuse, fac: f }); beep(660, .2, 'triangle', .06); beep(990, .3, 'sine', .05); for (const z of Z) if (Math.hypot(z.x - p.x, z.y - p.y) < 4) z.st = 'wander'; }
 function misTouch(o) {
@@ -292,7 +292,7 @@ function kpPress(k) { if (!KP) return; beep(700, .05);
 // ===== 미니맵 (간 곳 밝게 · 안 간 곳 어둡게) =====
 const VIS = {}; let mmThumb = null, mmKey = '', mmT = 0;
 const lvKey = () => INDOOR ? INDOOR.id + ':' + INDOOR.lv.key : 'out';
-function reveal() { const k = lvKey(); let v = VIS[k]; if (!v || v.length !== W * H) v = VIS[k] = new Uint8Array(W * H); const r = INDOOR ? 5 : 6;
+function reveal() { const k = lvKey(); if (!INDOOR && window.IAPF && IAPF.map() && (!VIS.out || !VIS.out.all)) { VIS.out = new Uint8Array(W * H).fill(1); VIS.out.all = 1; } let v = VIS[k]; if (!v || v.length !== W * H) v = VIS[k] = new Uint8Array(W * H); const r = INDOOR ? 5 : 6;
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r) continue; const x = P.tx + dx, y = P.ty + dy; if (x >= 0 && y >= 0 && x < W && y < H) v[y * W + x] = 1; } }
 function drawFog(g, w, h) { const v = VIS[lvKey()]; if (!v) return; const fc = document.createElement('canvas'); fc.width = W; fc.height = H; const fg = fc.getContext('2d'), id = fg.createImageData(W, H);
   for (let i = 0; i < W * H; i++) { id.data[i * 4 + 3] = v[i] ? 0 : 215; } fg.putImageData(id, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(fc, 0, 0, w, h); }
@@ -879,10 +879,12 @@ function lose(text) {
     <button class="btn" id="bAgain">🔁 처음부터 다시</button><button class="btn g" id="bShare">💬 친구에게 도전장 보내기</button><button class="btn g" id="bHome">처음으로</button>`, `🧟 올림픽파크포레온에서 탈출 물품 ${fuses}/${NEED}개까지 모으고 좀비가 됐어요… 너는 탈출할 수 있어?`);
 }
 function end(html, shareText) {
+  try { if (window.IAPF) html = IAPF.endHtml(html); } catch (e) {}
   html = html.replace('</p>', '</p>') + (html.includes('가상의 코믹') ? '' : '<p class="small">실존 단지 이름만 빌린 가상의 코믹 호러예요. 실제 단지·주민과 관계없어요.</p>'); document.body.classList.remove('playing'); $('#hide').style.display = 'none'; $('#hud').style.display = 'none'; $('#endBox').innerHTML = html; $('#sEnd').classList.add('on');
   $('#bAgain').onclick = () => { $('#sEnd').classList.remove('on'); start(); };
   $('#bHome').onclick = () => { $('#sEnd').classList.remove('on'); $('#sTitle').classList.add('on'); state = 'title'; showBest(); };
   $('#bShare').onclick = () => share(shareText);
+  try { window.IAPF && IAPF.bindEnd(); } catch (e) {}
   if ($('#bRevive')) $('#bRevive').onclick = () => rewardAd(() => { revived = true; P.hp = 2; P.inv = 3; P.bat = Math.max(P.bat, 60); for (const z of Z) if (Math.hypot(z.x - P.x, z.y - P.y) < 6) { const p = freeTile(null, 12); Object.assign(z, mkWalker(p.x, p.y, z.dir)); z.st = 'wander'; }
     $('#sEnd').classList.remove('on'); document.body.classList.add('playing'); $('#hud').style.display = 'flex'; state = 'play'; t0 = performance.now() - now * 1000; last = performance.now(); stat('revive'); say('🎬 부활! 근처 좀비가 흩어졌어요', 2000); });
 }
@@ -894,6 +896,7 @@ function share(text) {
 }
 // 보상형 광고 (광고가 연결되기 전엔 무료)
 function rewardAd(cb) {
+  if (window.__freeReward) { window.__freeReward = 0; cb(); return; }
   if (window.adBreak && window.ADS_ON) { let g = false; adBreak({ type: 'reward', name: 'revive', beforeReward: s => s(), adViewed: () => { g = true; }, adDismissed: () => say('광고를 끝까지 봐야 부활할 수 있어요', 2000), adBreakDone: () => { if (g) cb(); } }); return; }
   cb();
 }
@@ -912,18 +915,19 @@ $('#popX').onclick = () => $('#sPop').classList.remove('on');
 function sndOn() { return store.get('snd', 1); }
 function openTitleMenu(m) {
   if (m === 'help') pop('<h2>📖 도움말</h2><div class="rules">' + RULES_HTML + '</div><p class="small">이동: 화면 왼쪽을 끌기 / 방향키·WASD · 달리기: 버튼 / Shift · 숨기: E·Space · 지도: M</p><p class="small">실존 단지 이름만 빌린 <b>가상의 공포 게임</b>이에요. 배치는 게임용으로 단순화했고 실제 단지·주민과는 관계없어요.</p>');
-  if (m === 'rec') { const b = store.get('best', 0), w = store.get('wins', 0), pl = store.get('plays', 0); pop(`<h2>👑 탈출 기록</h2><div class="stat"><div><b>${b ? fmt(b) : '-'}</b><small>최고 기록</small></div><div><b>${w}</b><small>탈출 성공</small></div><div><b>${pl}</b><small>도전 횟수</small></div></div><h3 style="margin-top:12px">🎬 엔딩 도감</h3>` + [['win', '01 무사 탈출'], ['ttd', '02 떴다방 취업'], ['yg', '03 영끌의 최후'], ['gh', '04 무주택자 유령'], ['ij', '05 영원한 임장객'], ['hidden', 'HIDDEN ?']].map(([k, n]) => `<div class="tog"><span>${store.get('end_' + k, 0) ? '✅ ' + (k === 'hidden' ? 'HIDDEN 그냥 살겠습니다' : n) : '🔒 ' + (k === 'hidden' ? '??? (모든 물품을 모은 뒤…)' : n)}</span></div>`).join('') + `<p class="small" style="text-align:center">기록은 이 기기에만 저장돼요</p>`); }
+  if (m === 'rec') { const b = store.get('best', 0), w = store.get('wins', 0), pl = store.get('plays', 0); pop(`<h2>👑 탈출 기록</h2><div class="stat"><div><b>${b ? fmt(b) : '-'}</b><small>최고 기록</small></div><div><b>${w}</b><small>탈출 성공</small></div><div><b>${pl}</b><small>도전 횟수</small></div></div><h3 style="margin-top:12px">🎬 엔딩 도감</h3>` + [['win', '01 무사 탈출'], ['ttd', '02 떴다방 취업'], ['yg', '03 영끌의 최후'], ['gh', '04 무주택자 유령'], ['ij', '05 영원한 임장객'], ['hidden', 'HIDDEN ?']].map(([k, n]) => `<div class="tog"><span>${store.get('end_' + k, 0) ? '✅ ' + (k === 'hidden' ? 'HIDDEN 그냥 살겠습니다' : n) : '🔒 ' + (k === 'hidden' ? (window.IAPF && IAPF.guide() ? '??? 📖 조건: 물품 7개를 모은 뒤 탈출하지 말고 아파트 현관에 8초 숨기' : '??? (모든 물품을 모은 뒤…)') : n)}</span></div>`).join('') + `<p class="small" style="text-align:center">기록은 이 기기에만 저장돼요</p>`); }
   if (m === 'set') { pop(`<h2>⚙️ 설정</h2><div class="tog"><span>🔊 소리</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tSnd">${sndOn() ? '켜짐' : '꺼짐'}</button></div><div class="tog"><span>📳 진동</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tVib">${store.get('vib', 1) ? '켜짐' : '꺼짐'}</button></div><button class="btn g" id="tReset">기록 초기화</button><p class="small"><a href="/">← aptgame.kr 다른 부동산 게임</a></p>`);
     $('#tSnd').onclick = () => { store.set('snd', sndOn() ? 0 : 1); openTitleMenu('set'); }; $('#tVib').onclick = () => { store.set('vib', store.get('vib', 1) ? 0 : 1); openTitleMenu('set'); };
     $('#tReset').onclick = e => { if (e.target.dataset.ok) { store.set('best', 0); store.set('wins', 0); store.set('plays', 0); showBest(); openTitleMenu('set'); } else { e.target.dataset.ok = 1; e.target.textContent = '정말요? 한 번 더 누르면 지워져요'; } }; }
   if (m === 'shop') { pop('<h2>🛒 출발 전 준비물</h2><p class="small" style="text-align:center">광고 1편을 보면 이번 판에 바로 적용돼요</p>' + SHOP.map(it => `<div class="shopI"><span class="ic">${it.ic}</span><div><b>${it.n}</b><small>${it.d}</small></div><button data-id="${it.id}" ${BOOST[it.id] ? 'disabled' : ''}>${BOOST[it.id] ? '준비됨 ✓' : '🎬 광고 보고 받기'}</button></div>`).join(''));
-    document.querySelectorAll('.shopI button').forEach(b => b.onclick = () => rewardAd(() => { BOOST[b.dataset.id] = 1; stat('shop', b.dataset.id); openTitleMenu('shop'); })); }
+    try { window.IAPF && IAPF.shop($('#popB')); } catch (e) {}
+    document.querySelectorAll('.shopI button[data-id]').forEach(b => b.onclick = () => rewardAd(() => { BOOST[b.dataset.id] = 1; stat('shop', b.dataset.id); openTitleMenu('shop'); })); }
   if (m === 'don') pop(SUPPORT_LINK ? `<h2>💛 만든 사람 응원하기</h2><p>재미있게 즐기셨다면 커피 한 잔 값으로 응원해 주세요. 새 시설·새 미션을 만드는 데 쓰여요.</p><a class="btn y" style="text-align:center;text-decoration:none" href="${SUPPORT_LINK}" target="_blank" rel="noopener">카카오페이로 응원하기</a><p class="small">응원은 자율이에요. 게임 내용과는 관계없어요.</p>`
     : '<h2>💛 만든 사람 응원하기</h2><p>응원하기는 곧 열려요! 지금은 친구에게 게임을 공유해 주시는 게 가장 큰 응원이에요 🙏</p><button class="btn y" id="dShare">💬 친구에게 공유하기</button>');
   if (m === 'don' && $('#dShare')) $('#dShare').onclick = () => share('🧟 올림픽파크포레온에서 탈출할 수 있을까? 정전된 단지 탈출 게임');
 }
 document.querySelectorAll('#sTitle [data-m]').forEach(b => b.onclick = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} openTitleMenu(b.dataset.m); });
-function applyBoost() { if (BOOST.lamp) { P.fx.lamp = 30; P.bat = 100; } if (BOOST.hp) P.hp = 4; if (BOOST.shoe) P.fx.shoe = 20; if (BOOST.map) { const v = VIS.out = new Uint8Array(W * H).fill(1); } if (Object.keys(BOOST).length) say('🎒 준비물 적용! ' + Object.keys(BOOST).map(k => SHOP.find(s => s.id === k).ic).join(' '), 2200); BOOST = {}; store.set('plays', store.get('plays', 0) + 1); }
+function applyBoost() { try { const ex = window.IAPF && IAPF.onStart(); if (ex) Object.assign(BOOST, ex); } catch (e) {} if (BOOST.lamp) { P.fx.lamp = 30; P.bat = 100; } if (BOOST.hp) P.hp = 4; if (BOOST.shoe) P.fx.shoe = 20; if (BOOST.map) { const v = VIS.out = new Uint8Array(W * H).fill(1); } if (Object.keys(BOOST).length) say('🎒 준비물 적용! ' + Object.keys(BOOST).map(k => SHOP.find(s => s.id === k).ic).join(' '), 2200); BOOST = {}; store.set('plays', store.get('plays', 0) + 1); }
 
 function showBest() { const b = store.get('best', 0); $('#best').textContent = b ? `🏅 내 최고 탈출 기록 ${fmt(b)}` : ''; }
 showBest();

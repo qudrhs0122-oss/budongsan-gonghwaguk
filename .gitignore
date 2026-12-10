@@ -12,3 +12,7 @@ threads.json
 *.keystore
 *.jks
 release/twa/app-release*
+toss-foreon/node_modules/
+toss-foreon/dist/
+toss-foreon/stage/
+toss-foreon/*.ait
