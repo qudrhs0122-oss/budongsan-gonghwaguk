@@ -21,6 +21,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
 #hud .sp{flex:1}
 #btnMap{pointer-events:auto;cursor:pointer}
+#bag{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 128px);z-index:6;flex-direction:column;gap:6px}#bag button{position:relative;width:46px;height:46px;border-radius:14px;background:rgba(10,12,18,.78);border:1px solid #ffc400;font-size:22px;color:#fff}#bag small{position:absolute;right:3px;bottom:1px;font-size:10px;font-weight:800}body:not(.playing) #bag{display:none!important}
 #msg{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);max-width:92%;background:rgba(10,12,18,.85);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:9px 14px;font-size:14px;line-height:1.45;text-align:center;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none}
 #msg.on{opacity:1}
 #run{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 26px);width:84px;height:84px;border-radius:50%;background:rgba(240,68,82,.25);border:2px solid rgba(240,68,82,.7);color:#fff;font-weight:800;font-size:15px;z-index:6;display:none}
@@ -82,6 +83,7 @@ a{color:#9ec5ff}
   <div class="pill" id="tm">00:00</div>
   <div class="pill" id="btnMap">🗺️</div>
 </div>
+<div id="bag" style="display:none"></div>
 <div id="mis"></div>
 <canvas id="mm"></canvas>
 <div id="kp"><div class="kpb"><div id="kpT"></div><div id="kpD">_ _ _</div><div class="kpg"></div><button id="kpX">닫기</button></div></div>
@@ -552,7 +554,8 @@ function stepWalker(o, speed, dt, choose) {
 }
 
 // ===== 업데이트 =====
-const coneLen = () => P.bat <= 0 ? 0 : 3.5 + 4.5 * Math.min(1, P.bat / 40) + (P.fx && P.fx.lamp ? 4 : 0);
+let LAMPPRO = false;
+const coneLen = () => P.bat <= 0 ? 0 : 3.5 + 4.5 * Math.min(1, P.bat / 40) + (P.fx && P.fx.lamp ? 4 : 0) + (LAMPPRO ? 1.5 : 0);
 const coneA = () => P.fx && P.fx.lamp ? .8 : .5;
 function inLight(x, y) { if (P.bat <= 0) return false; const dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy); if (d > coneLen()) return false; let da = Math.atan2(dy, dx) - P.a; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) < coneA() && los(P.x, P.y, x, y); }
 function inLightNoWall(x, y) { if (P.bat <= 0) return false; const dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy); if (d > coneLen() + 1) return false; let da = Math.atan2(dy, dx) - P.a; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) < coneA() + .05; }
@@ -604,7 +607,7 @@ function update(dt) {
   }
   let da = Math.atan2(Math.sin(ANG[P.dir] - P.a), Math.cos(ANG[P.dir] - P.a)); P.a += da * Math.min(1, dt * 14);
   P.sta = clamp(P.sta + (running && P.moving ? -26 : 14) * dt, 0, 100);
-  P.bat = clamp(P.bat - dt * 1.6 * dk, 0, 100);
+  P.bat = clamp(P.bat - dt * 1.6 * dk * (LAMPPRO ? .5 : 1), 0, 100);
   P.inv = Math.max(0, P.inv - dt);
   for (const it of ITEMS) { if (it.k === 'mo') { misTouch(it); continue; } if (it.got || Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y) > .6) continue; it.got = 1; beep(660, .12);
     if (it.k === 'key') { fuses++; it.fac.done = 1; beep(880, .25, 'square', .06); beep(1320, .3, 'sine', .05); stat('item', it.fac.id);
@@ -613,10 +616,7 @@ function update(dt) {
       if (fuses >= 3) { gateOpen = true; for (const [x, y] of gateTiles) M[y * W + x] = G; for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); } }
     if (it.k === 'bat') { P.bat = Math.min(100, P.bat + 45); say('🔋 배터리 교체! 손전등이 밝아졌어요', 1600); }
     if (it.k === 'drink') { if (P.hp < 3) { P.hp++; say('🥤 박카스 원샷! 체력 +1', 1600); } else { P.sta = 100; say('🥤 박카스! 숨이 돌아왔어요', 1400); } }
-    if (it.k === 'shoe') { P.fx.shoe = 20; say('👟 러닝화! 20초 동안 이동 속도 UP', 1800); }
-    if (it.k === 'deed') { P.fx.deed = 15; say('📄 등기부등본! "내 집 있음" 증명 — 15초 동안 유령이 도망가요', 2200); }
-    if (it.k === 'lamp') { P.fx.lamp = 30; P.bat = Math.max(P.bat, 50); say('🔦 서치라이트! 30초 동안 손전등이 넓고 멀리 비춰요', 2000); }
-    if (it.k === 'chicken') { P.fx.chicken = 12; P.bait = { x: P.x, y: P.y }; say('🍗 치킨 냄새! 12초 동안 좀비들이 치킨 쪽으로 몰려가요', 2200); }
+    if (it.k === 'shoe' || it.k === 'deed' || it.k === 'lamp' || it.k === 'chicken') useFx(it.k);
   }
   reveal(); if ((mmT -= dt) <= 0) { mmT = .15; drawMM(); const mt = INDOOR ? misText(INDOOR) : ''; const mb = $('#mis'); mb.style.display = mt ? 'block' : 'none'; if (mt && mb.innerHTML !== mt) mb.innerHTML = mt; }
   if (finalT > 0 && !INDOOR) { finalT -= dt; if (finalT <= 0) { finalT = 0; openGate_real(); } }
@@ -683,8 +683,11 @@ function hit(text, z) {
 // ===== 캐릭터 그리기 (도트 느낌) =====
 function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
 function drawShadow(x, y, w) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, w, w * .4, 0, 0, 7); ctx.fill(); }
+const SKINS = { gold: [1.25, 1.05, .45], neon: [.45, 1.15, 1.35], ghost: [.85, .9, 1.25, .62], red: [1.35, .55, .55] };
+const SKC = {};
+function skinSpr(base, sk) { const key = base + '_' + sk; if (SKC[key]) return SKC[key]; const i = FI[base], m = SKINS[sk]; if (!okI(i) || !m) return null; try { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let p = 0; p < a.length; p += 4) { const l = (a[p] + a[p + 1] + a[p + 2]) / 3; a[p] = Math.min(255, l * m[0] * .8 + a[p] * .2); a[p + 1] = Math.min(255, l * m[1] * .8 + a[p + 1] * .2); a[p + 2] = Math.min(255, l * m[2] * .8 + a[p + 2] * .2); if (m[3]) a[p + 3] *= m[3]; } x.putImageData(d, 0, 0); c.complete = true; c.naturalWidth = c.width; c.naturalHeight = c.height; return SKC[key] = c; } catch (e) { return null; } }
 function drawPlayer(x, y) {
-  if (okI(FI.pl0)) { const bob = P.moving ? Math.abs(Math.sin(P.step * Math.PI)) * 2 : 0; drawShadow(x, y + 13, 11); spr('pl' + DI[P.dir], x, y + 15 - bob, 44); return; }
+  if (okI(FI.pl0)) { const bob = P.moving ? Math.abs(Math.sin(P.step * Math.PI)) * 2 : 0; drawShadow(x, y + 13, 11); let sk = null; try { sk = window.IAPF && IAPF.skin && IAPF.skin(); } catch (e) {} const n = 'pl' + DI[P.dir], tc = sk && skinSpr(n, sk); if (tc) { const h = 44, w = h * tc.width / tc.height, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.drawImage(tc, x - w / 2, y + 15 - bob - h, w, h); ctx.imageSmoothingEnabled = sm; } else spr(n, x, y + 15 - bob, 44); return; }
   const f = P.moving ? Math.floor(P.step * 2) % 2 : 0, d = P.dir, bob = P.moving && f ? -1 : 0;
   drawShadow(x, y + 13, 10); const g = ctx, X = x - 8, Y = y - 14 + bob;
   // 다리
@@ -855,6 +858,15 @@ function target() {
 // ===== HUD·메시지 =====
 function say(h, ms) { const m = $('#msg'); m.innerHTML = h; m.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove('on'), ms || 2000); }
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function useFx(k) {
+  if (k === 'shoe') { P.fx.shoe = 20; say('👟 러닝화! 20초 동안 이동 속도 UP', 1800); }
+  if (k === 'deed') { P.fx.deed = 15; say('📄 등기부등본! "내 집 있음" 증명 — 15초 동안 유령이 도망가요', 2200); }
+  if (k === 'lamp') { P.fx.lamp = 30; P.bat = Math.max(P.bat, 50); say('🔦 서치라이트! 30초 동안 손전등이 넓고 멀리 비춰요', 2000); }
+  if (k === 'chicken') { P.fx.chicken = 12; P.bait = { x: P.x, y: P.y }; say('🍗 치킨 냄새! 12초 동안 좀비들이 치킨 쪽으로 몰려가요', 2200); }
+}
+// 비상 가방(토스 유료): 판 중에 원할 때 꺼내 쓰는 아이템 슬롯
+let BAG = {};
+function drawBag() { const el = $('#bag'); if (!el) return; const ks = Object.keys(BAG).filter(k => BAG[k] > 0); el.style.display = ks.length ? 'flex' : 'none'; el.innerHTML = ks.map(k => `<button data-k="${k}">${{ chicken: '🍗', deed: '📄', shoe: '👟', lamp: '🔦' }[k]}${BAG[k] > 1 ? '<small>' + BAG[k] + '</small>' : ''}</button>`).join(''); el.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); if (state !== 'play') return; const k = b.dataset.k; if (!(BAG[k] > 0)) return; BAG[k]--; useFx(k); stat('bag', k); drawBag(); }); }
 function hud() { $('#hp').textContent = '❤️'.repeat(Math.max(0, P.hp)) + '🖤'.repeat(Math.max(0, 3 - P.hp)); $('#bat').style.width = P.bat + '%'; $('#bat').style.background = P.bat < 20 ? '#ff5a5a' : '#ffd84d'; $('#sta').style.width = P.sta + '%'; $('#fz').textContent = gateOpen ? '🚇 탈출!' : `🎒 ${fuses}/${NEED}`; const tt = now % CYC, nl = nightLv(); $('#tm').textContent = finalT > 0 ? `🚨 게이트 개방까지 ${Math.ceil(finalT)}s` : nl > .5 ? `${now > 300 ? '🌑 심야' : '🌙 밤'} · 아침까지 ${Math.ceil(CYC - tt)}s` : `${tt > DAY - 20 ? '🌇 일몰' : '☀️ 낮'} · 밤까지 ${Math.max(0, Math.ceil(DAY - 8 - tt))}s`; if (finalT > 0) $('#tm').style.color = '#ff6b6b'; if (!(finalT > 0)) $('#tm').style.color = nl > .5 ? '#9fb4ff' : (DAY - 8 - tt < 10 ? '#ffb46b' : '#fff');
   const fxs = [['shoe', '👟'], ['deed', '📄'], ['lamp', '🔦'], ['chicken', '🍗']].filter(([k]) => P.fx[k] > 0).map(([k, i]) => i + Math.ceil(P.fx[k])); $('#fx').style.display = fxs.length ? 'block' : 'none'; $('#fx').textContent = fxs.join(' '); }
 
@@ -935,7 +947,7 @@ $('#popX').onclick = () => $('#sPop').classList.remove('on');
 function sndOn() { return store.get('snd', 1); }
 function openTitleMenu(m) {
   if (m === 'help') pop('<h2>📖 도움말</h2><div class="rules">' + RULES_HTML + '</div><p class="small">이동: 화면 왼쪽을 끌기 / 방향키·WASD · 달리기: 버튼 / Shift · 숨기: E·Space · 지도: M</p><p class="small">실존 단지 이름만 빌린 <b>가상의 공포 게임</b>이에요. 배치는 게임용으로 단순화했고 실제 단지·주민과는 관계없어요.</p>');
-  if (m === 'rec') { const b = store.get('best', 0), w = store.get('wins', 0), pl = store.get('plays', 0); pop(`<h2>👑 탈출 기록</h2><div class="stat"><div><b>${b ? fmt(b) : '-'}</b><small>최고 기록</small></div><div><b>${w}</b><small>탈출 성공</small></div><div><b>${pl}</b><small>도전 횟수</small></div></div><h3 style="margin-top:12px">🎬 엔딩 도감</h3>` + [['win', '01 무사 탈출'], ['ttd', '02 떴다방 취업'], ['yg', '03 영끌의 최후'], ['gh', '04 무주택자 유령'], ['ij', '05 영원한 임장객'], ['hidden', 'HIDDEN ?']].map(([k, n]) => `<div class="tog"><span>${store.get('end_' + k, 0) ? '✅ ' + (k === 'hidden' ? 'HIDDEN 그냥 살겠습니다' : n) : '🔒 ' + (k === 'hidden' ? (window.IAPF && IAPF.guide() ? '??? 📖 조건: 물품 7개를 모은 뒤 탈출하지 말고 아파트 현관에 8초 숨기' : '??? (모든 물품을 모은 뒤…)') : n)}</span></div>`).join('') + `<p class="small" style="text-align:center">기록은 이 기기에만 저장돼요</p>`); }
+  if (m === 'rec') { const b = store.get('best', 0), w = store.get('wins', 0), pl = store.get('plays', 0); pop(`<h2>👑 탈출 기록</h2><div class="stat"><div><b>${b ? fmt(b) : '-'}</b><small>최고 기록</small></div><div><b>${w}</b><small>탈출 성공</small></div><div><b>${pl}</b><small>도전 횟수</small></div></div>` + (window.IAPF && IAPF.fan && IAPF.fan() ? `<p style="text-align:center;margin:8px 0 0">💛 <b>응원 배지</b> × ${IAPF.fan()} — 고마워요!</p>` : '') + `<h3 style="margin-top:12px">🎬 엔딩 도감</h3>` + [['win', '01 무사 탈출'], ['ttd', '02 떴다방 취업'], ['yg', '03 영끌의 최후'], ['gh', '04 무주택자 유령'], ['ij', '05 영원한 임장객'], ['hidden', 'HIDDEN ?']].map(([k, n]) => `<div class="tog"><span>${store.get('end_' + k, 0) ? '✅ ' + (k === 'hidden' ? 'HIDDEN 그냥 살겠습니다' : n) : '🔒 ' + (k === 'hidden' ? (window.IAPF && IAPF.guide() ? '??? 📖 조건: 물품 7개를 모은 뒤 탈출하지 말고 아파트 현관에 8초 숨기' : '??? (모든 물품을 모은 뒤…)') : n)}</span></div>`).join('') + `<p class="small" style="text-align:center">기록은 이 기기에만 저장돼요</p>`); }
   if (m === 'set') { pop(`<h2>⚙️ 설정</h2><div class="tog"><span>🔊 소리</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tSnd">${sndOn() ? '켜짐' : '꺼짐'}</button></div><div class="tog"><span>📳 진동</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tVib">${store.get('vib', 1) ? '켜짐' : '꺼짐'}</button></div><button class="btn g" id="tReset">기록 초기화</button><p class="small"><a href="/">← aptgame.kr 다른 부동산 게임</a></p>`);
     $('#tSnd').onclick = () => { store.set('snd', sndOn() ? 0 : 1); openTitleMenu('set'); }; $('#tVib').onclick = () => { store.set('vib', store.get('vib', 1) ? 0 : 1); openTitleMenu('set'); };
     $('#tReset').onclick = e => { if (e.target.dataset.ok) { store.set('best', 0); store.set('wins', 0); store.set('plays', 0); showBest(); openTitleMenu('set'); } else { e.target.dataset.ok = 1; e.target.textContent = '정말요? 한 번 더 누르면 지워져요'; } }; }
@@ -947,7 +959,7 @@ function openTitleMenu(m) {
   if (m === 'don' && $('#dShare')) $('#dShare').onclick = () => share('🧟 올림픽파크포레온에서 탈출할 수 있을까? 정전된 단지 탈출 게임');
 }
 document.querySelectorAll('#sTitle [data-m]').forEach(b => b.onclick = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} openTitleMenu(b.dataset.m); });
-function applyBoost() { try { const ex = window.IAPF && IAPF.onStart(); if (ex) Object.assign(BOOST, ex); } catch (e) {} if (BOOST.lamp) { P.fx.lamp = 30; P.bat = 100; } if (BOOST.hp) P.hp = 4; if (BOOST.shoe) P.fx.shoe = 20; if (BOOST.map) { const v = VIS.out = new Uint8Array(W * H).fill(1); } if (Object.keys(BOOST).length) say('🎒 준비물 적용! ' + Object.keys(BOOST).map(k => SHOP.find(s => s.id === k).ic).join(' '), 2200); BOOST = {}; store.set('plays', store.get('plays', 0) + 1); }
+function applyBoost() { try { LAMPPRO = !!(window.IAPF && IAPF.lampPro && IAPF.lampPro()); } catch (e) { LAMPPRO = false; } try { const ex = window.IAPF && IAPF.onStart(); if (ex) Object.assign(BOOST, ex); } catch (e) {} if (BOOST.lamp) { P.fx.lamp = 30; P.bat = 100; } if (BOOST.hp) P.hp = 4; if (BOOST.shoe) P.fx.shoe = 20; if (BOOST.map) { const v = VIS.out = new Uint8Array(W * H).fill(1); } BAG = {}; try { const bg = window.IAPF && IAPF.bag && IAPF.bag(); if (bg) BAG = bg; } catch (e) {} drawBag(); if (Object.keys(BOOST).length) say('🎒 준비물 적용! ' + Object.keys(BOOST).map(k => (SHOP.find(s => s.id === k) || {}).ic || '').join(' '), 2200); BOOST = {}; store.set('plays', store.get('plays', 0) + 1); }
 
 function showBest() { const b = store.get('best', 0); $('#best').textContent = b ? `🏅 내 최고 탈출 기록 ${fmt(b)}` : ''; }
 showBest();
