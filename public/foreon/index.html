@@ -103,6 +103,7 @@ a{color:#9ec5ff}
     <p class="best" id="best"></p>
   </div>
 </div>
+<div class="scr" id="sStory" style="z-index:13;background:rgba(3,4,8,.94)"><div class="box"><div class="kick" id="stK"></div><h2 id="stH"></h2><p id="stP" style="white-space:pre-line;min-height:120px;text-align:left"></p><button class="btn" id="stN">계속 ▶</button><p class="small">실존 단지 이름만 빌린 가상의 코믹 호러예요. 실제 단지·주민과 관계없어요.</p></div></div>
 <div class="scr" id="sPop" style="z-index:12"><div class="box pop"><div id="popB"></div><button class="btn g" id="popX">닫기</button></div></div>
 <div class="scr" id="sEnd"><div class="box" id="endBox"></div></div>
 <div class="scr" id="sMap" style="padding:10px"><div class="box" style="max-width:560px"><canvas id="mapc" style="position:static;width:100%;height:auto;border-radius:12px"></canvas><button class="btn g" id="bMapClose" style="margin-top:12px">닫기</button></div></div>
@@ -152,13 +153,13 @@ const DECO = [];
 function spr(n, x, y, h, alpha) { const i = FI[n]; if (!okI(i)) return false; const w = h * i.naturalWidth / i.naturalHeight; const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; if (alpha != null) ctx.globalAlpha = alpha; ctx.drawImage(i, x - w / 2, y - h, w, h); ctx.imageSmoothingEnabled = sm; return true; }
 // ===== 시설 (맵 안의 맵) — 실제 배치도 위치를 일러스트 맵 비율로 옮김 =====
 const FAC = [
-  { id: 'senior', n: '경로당', ic: '👴', item: { nm: '관리실 마스터키', ic: '🔑' }, rx: 740, ry: 690, zn: 4 },
-  { id: 'fit', n: '휘트니스', ic: '🏋️', item: { nm: '퓨즈 A', ic: '⚡', fuse: 1 }, rx: 665, ry: 330, zn: 4 },
-  { id: 'guest', n: '게스트하우스', ic: '🛏️', item: { nm: '입주민 카드키', ic: '🪪' }, rx: 910, ry: 325, zn: 5 },
-  { id: 'kids', n: '어린이집', ic: '🧸', item: { nm: '비상 무전기', ic: '📻' }, rx: 165, ry: 405, zn: 3 },
-  { id: 'lib', n: '작은도서관', ic: '📚', item: { nm: '비상 탈출 도면', ic: '🗺️' }, rx: 1125, ry: 720, zn: 4 },
-  { id: 'comm', n: '주민공동시설', ic: '🏢', item: { nm: '퓨즈 B', ic: '⚡', fuse: 1 }, rx: 125, ry: 700, zn: 5 },
-  { id: 'sky', n: '스카이라운지', ic: '🌃', item: { nm: '퓨즈 C', ic: '⚡', fuse: 1 }, rx: 1120, ry: 860, zn: 7 },
+  { id: 'senior', n: '경로당', ic: '👴', no: 1, st: '끝나지 않는 반상회', story: '정전이 됐는데도 바둑판 앞에 앉아 있는 정체불명의 주민들… 바둑판 주변을 수색해 비상 열쇠를 찾아야 한다.', item: { nm: '비상 열쇠', ic: '🔑' }, rx: 740, ry: 690, zn: 4 },
+  { id: 'fit', n: '휘트니스', ic: '🏋️', no: 2, st: '멈추지 않는 러닝머신', story: '전기가 끊겼는데도 러닝머신이 돌아간다. 운동기구 사이를 어슬렁대는 영끌 좀비를 피해 물품을 확보하라.', item: { nm: '비상 발전기 배터리', ic: '🔋' }, rx: 665, ry: 330, zn: 4 },
+  { id: 'guest', n: '게스트하우스', ic: '🛏️', no: 3, st: '체크아웃하지 못한 손님', story: '아무도 예약하지 않은 객실에서 초인종 소리가 들린다. 객실 A·B·C를 수색하고 유령을 피해 빠져나와라.', item: { nm: '마스터 출입카드', ic: '🪪' }, rx: 910, ry: 325, zn: 5 },
+  { id: 'kids', n: '어린이집', ic: '🧸', no: 4, st: '혼자 움직이는 장난감', story: '모두 귀가한 어린이집. 아무도 없는 교실에서 장난감 소리가 들린다. 장난감과 교구 사이에 숨겨진 물품을 찾아라.', item: { nm: '비상용 퓨즈', ic: '⚡', fuse: 1 }, rx: 165, ry: 405, zn: 3 },
+  { id: 'lib', n: '작은도서관', ic: '📚', no: 5, st: '금지된 부동산 서적', story: '책장마다 부동산 투자 서적이 가득하다. 그중 한 권에 정전의 비밀과 게이트 비밀번호가 숨겨져 있다.', item: { nm: '게이트 암호 문서', ic: '📜' }, rx: 1125, ry: 720, zn: 4 },
+  { id: 'comm', n: '주민공동시설', ic: '🏢', no: 6, st: '사라진 입주자대표회의', story: '회의실에 끝나지 않은 회의 자료가 놓여 있다. 마지막 회의록대로 비상 제어 스위치를 켜야 한다.', item: { nm: '게이트 제어장치', ic: '🎛️' }, rx: 125, ry: 700, zn: 5 },
+  { id: 'sky', n: '스카이라운지', ic: '🌃', no: 7, st: '35층의 마지막 신호', story: '301동 35층. 서울 야경은 빛나는데 단지만 어둠에 잠겨 있다. 비상전원을 살려 마지막 신호를 보내라.', item: { nm: '비상 통신기', ic: '📡' }, rx: 1120, ry: 860, zn: 7 },
 ];
 const NEED = FAC.length;
 // 일러스트 실내 (보내주신 도면) — 칸 단위 걷기 영역 + 출입구
@@ -174,6 +175,7 @@ const IMGI = {
 };
 const FAC_LV = { fit: { first: 'fit', item: 'sauna' }, comm: { first: 'comm', item: 'comm' }, guest: { first: 'guest', item: 'guest' }, sky: { first: 'sky', item: 'sky' }, lib: { first: 'lib', item: 'lib' }, senior: { first: 'senior', item: 'senior' }, kids: { first: 'kids', item: 'kids' } };
 ['fit', 'sauna', 'comm', 'guest', 'sky', 'lib', 'senior', 'kids'].forEach(k => { const i = new Image(); i.src = 'img/in_' + k + '.webp?v=2'; FI['in_' + k] = i; });
+let midT = 0, midSaid = 0;
 let INDOOR = null, OUT = null, lastTile = '', pendingAlarm = false, doorCD = 0;
 function placeFacilities() {
   const used = new Set();
@@ -229,13 +231,13 @@ function buildInterior(f) {
 }
 // ===== 방탈출 미션 =====
 const MIS = {
-  senior: { t: 'code', title: '어르신 3분께 인사하고 관리실 금고 비밀번호 알아내기', clue: { ic: '👵', nm: '어르신', n: 3 }, term: { ic: '🔐', nm: '관리실 금고', at: [20, 44] } },
-  guest: { t: 'code', title: '게스트룸에 흩어진 메모 3장으로 잠긴 문 비밀번호 풀기', clue: { ic: '📝', nm: '메모', n: 3 }, term: { ic: '🔒', nm: '잠긴 문', at: [60, 23] } },
-  lib: { t: 'collect', title: '반납 안 된 책 5권을 찾아 비밀 책장 열기', clue: { ic: '📕', nm: '책', n: 5 }, reward: [22, 18], done: '📚 책 5권을 꽂자 비밀 책장이 스르륵 열렸어요!' },
-  kids: { t: 'collect', title: '위험한 물건 3개를 치워서 원장실 잠금 풀기', clue: { ic: '✂️', nm: '위험물', n: 3, ics: ['✂️', '🔌', '🧴'] }, reward: [23, 49], done: '🧸 위험물을 다 치웠어요! 원장실 문이 열렸어요' },
-  comm: { t: 'order', title: '배전 스위치 ①→②→③ 순서대로 켜기', n: 3, done: '💡 전원 복구! 배전함이 열렸어요' },
-  sky: { t: 'order', title: '엘리베이터 비상전원 ①→②→③→④ 순서대로 켜기', n: 4, done: '🛗 비상전원 복구! 엘리베이터 옆 배전함이 열렸어요' },
-  fit: { t: 'locker', title: '피트니스에서 락커 번호 메모를 찾고, 지하2층 사우나 락커 열기' },
+  senior: { t: 'code', title: '바둑판 앞 주민 3명에게 말을 걸어 관리실 금고 비밀번호 알아내기', clue: { ic: '👵', nm: '바둑 두는 주민', n: 3 }, term: { ic: '🔐', nm: '관리실 금고', at: [20, 44] } },
+  guest: { t: 'code', title: '객실 A·B·C의 숙박 메모 3장으로 잠긴 문 비밀번호 풀기', clue: { ic: '📝', nm: '객실 메모', n: 3 }, term: { ic: '🔒', nm: '잠긴 문', at: [60, 23] } },
+  lib: { t: 'collect', title: '금지된 부동산 서적 5권을 찾아 비밀 책장 열기', clue: { ic: '📕', nm: '부동산 서적', n: 5, ics: ['📕', '📗', '📘', '📙', '📓'] }, reward: [22, 18], done: '📚 「아무도 몰랐던 재건축의 비밀」… 마지막 책을 꽂자 비밀 책장이 열렸어요!' },
+  kids: { t: 'collect', title: '혼자 움직이는 장난감 3개를 붙잡아 원장실 잠금 풀기', clue: { ic: '🧸', nm: '움직이는 장난감', n: 3, ics: ['🧸', '🚂', '🪀'] }, reward: [23, 49], done: '🧸 장난감이 조용해졌어요… 원장실 문이 스르륵 열렸어요' },
+  comm: { t: 'order', title: '마지막 회의록 순서대로 비상 제어 스위치 ①→②→③ 켜기', n: 3, done: '💡 "안건 3. 비상 게이트 개방 — 가결" 제어함이 열렸어요!' },
+  sky: { t: 'order', title: '35층 비상전원 ①→②→③→④ 켜고 신호 송출 준비', n: 4, done: '📡 35층 비상전원 복구! 통신기 보관함이 열렸어요' },
+  fit: { t: 'locker', title: '피트니스에서 락커 번호 메모를 찾고, 지하2층 사우나 락커에서 배터리 꺼내기' },
 };
 const misOf = f => f && MIS[f.id];
 function spotNear(x, y) { let b = null, bd = 1e9; for (let yy = 1; yy < H - 1; yy++) for (let xx = 1; xx < W - 1; xx++) if (!SOLID.has(M[yy * W + xx]) && reach[yy * W + xx]) { const d = Math.hypot(xx - x, yy - y); if (d < bd) { bd = d; b = { x: xx, y: yy }; } } return b; }
@@ -333,6 +335,7 @@ function loadLevel(f, key, at) {
 }
 function enterFac(f) {
   if (f.done) { say(`${f.ic} ${f.n}의 탈출 물품은 이미 챙겼어요`, 1600); return; }
+  if (!f.seen) { f.seen = 1; state = 'map'; pauseAt = performance.now(); story([[`MISSION 0${f.no} · ${f.ic} ${f.n}`, f.st, f.story + `\n\n🎯 ${misOf(f).title}\n🎁 획득 물품: ${f.item.ic} ${f.item.nm}`]], () => { state = 'play'; last = performance.now(); t0Pause(); }); }
   OUT = { M, W, H, ground, Z, GH, ITEMS, HIDES, gateTiles, sx: START.x, sy: START.y };
   loadLevel(f, (FAC_LV[f.id] || {}).first || f.id);
   const ln = IMGI[f.lv.key] ? IMGI[f.lv.key].n : f.n; shake = .3; beep(220, .3, 'triangle', .06);
@@ -356,10 +359,17 @@ function exitFac() {
   const keep = { hp: P.hp, bat: P.bat, sta: P.sta, fx: P.fx, inv: 1.2 }; Object.assign(P, mkWalker(f.ex, f.ey, 'down'), keep, { hidden: null, a: Math.PI / 2 }); lastTile = P.tx + ',' + P.ty;
   doorCD = 1; P.freeze = .5;
   for (const z of Z) if (Math.hypot(z.x - P.x, z.y - P.y) < 5) { Object.assign(z, mkWalker(...Object.values(freeTile(null, 9)))); z.st = 'wander'; }
+  if (pendingFinal) startFinal();
   if (pendingAlarm) { pendingAlarm = false; for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); }
   else say(`단지로 나왔어요. 남은 탈출 물품 ${NEED - fuses}개`, 1800);
 }
-function openGate() { const MM = INDOOR ? OUT.M : M, WW = INDOOR ? OUT.W : W, GT = INDOOR ? OUT.gateTiles : gateTiles; gateOpen = true; for (const [x, y] of GT) MM[y * WW + x] = G; if (INDOOR) pendingAlarm = true; else { for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); } }
+let finalT = 0, killer = '', hideHome = 0;
+function startFinal() { finalT = 30; pendingFinal = false; say('📢 <b>"비상 전력 복구가 완료되었습니다. 둔촌동역 게이트를 개방합니다. 주민 여러분, 지금 즉시 대피하십시오."</b><br>⚠️ 방송을 듣고 단지 전체의 좀비가 몰려와요! 게이트가 열릴 때까지 <b>30초</b>!', 5000);
+  for (let i = 0; i < 10; i++) { const z = addZombie(12); z.st = 'chase'; z.lose = 30; } beep(330, .6, 'square', .06); setTimeout(() => beep(262, .6, 'square', .06), 600); }
+let pendingFinal = false;
+function openGate_real() { const MM = INDOOR ? OUT.M : M, WW = INDOOR ? OUT.W : W, GT = INDOOR ? OUT.gateTiles : gateTiles; gateOpen = true; for (const [x, y] of GT) MM[y * WW + x] = G; say('🚇 <b>게이트 개방!</b> 둔촌동역으로 뛰어요!', 2600); beep(784, .4, 'triangle', .07); }
+function openGate() { if (INDOOR) pendingFinal = true; else startFinal(); }
+function openGate_old() { const MM = INDOOR ? OUT.M : M, WW = INDOOR ? OUT.W : W, GT = INDOOR ? OUT.gateTiles : gateTiles; gateOpen = true; for (const [x, y] of GT) MM[y * WW + x] = G; if (INDOOR) pendingAlarm = true; else { for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); } }
 // ===== 맵 만들기 (예전 코드 생성 방식 — 일러스트 맵으로 대체됨) =====
 let M, BLD, TREES, zones, gateTiles, ground;
 function buildMap() {
@@ -469,7 +479,7 @@ function newGame() {
   wasNight = false; HIDES = [];
   for (const [x, y, n] of FDOORS) HIDES.push({ x, y, k: 'door', n });
   for (let i = 0; i < 16; i++) { const p = freeTile(null, 4); if (tile(p.x, p.y) === GR) { HIDES.push({ x: p.x, y: p.y, k: 'bin' }); M[p.y * W + p.x] = PATH; } }
-  Z = []; GH = []; ITEMS = []; fuses = 0; gateOpen = false; revived = false; spawnT = 0;
+  Z = []; GH = []; ITEMS = []; fuses = 0; gateOpen = false; revived = false; spawnT = 0; finalT = 0; pendingFinal = false; hideHome = 0; midT = 0; midSaid = 0; killer = ''; for (const f of FAC) { f.seen = 0; f.ms = null; f.lvs = null; f.lv = null; }
   placeFacilities(); INDOOR = null; OUT = null; pendingAlarm = false; lastTile = '';
   for (const [k, n] of [['bat', 13], ['drink', 10], ['shoe', 6], ['deed', 5], ['lamp', 5], ['chicken', 6]]) for (let i = 0; i < n; i++) ITEMS.push({ ...freeTile(null, 6), k });
   for (let i = 0; i < 10; i++) addZombie(12, i % 2 ? 'ttd' : 'yg');
@@ -477,7 +487,7 @@ function newGame() {
   for (let i = 0; i < 3; i++) addGhost();
   t0 = performance.now(); state = 'play'; stat('start');
   applyBoost();
-  say('☀️ 단지 시설 7곳에 숨은 <b>탈출 물품</b>을 모으세요! 화살표가 가까운 시설을 알려줘요', 4200);
+  say('☀️ 해가 지기 전에! 커뮤니티 시설 7곳에서 <b>비상 물품</b>을 모으세요. 화살표가 가까운 시설을 알려줘요', 4200);
 }
 function addZombie(minD, t) { const p = freeTile(null, minD); const z = Object.assign(mkWalker(p.x, p.y, ['up', 'down', 'left', 'right'][ri(0, 3)]), { st: 'wander', lose: 0, sp: rnd(1.6, 2.0), hue: ri(0, 2), t: t || ['ttd', 'yg', 'ttd'][ri(0, 2)] }); Z.push(z); return z; }
 function addGhost() { const a = rnd(0, 6.28); GH.push({ x: clamp(P.x + Math.cos(a) * 22, 2, W - 2), y: clamp(P.y + Math.sin(a) * 22, 2, H - 2), frozen: 0, ph: rnd(0, 6) }); }
@@ -543,10 +553,10 @@ function nightLv() { const t = now % CYC; if (t < DAY - 8) return t < 4 && now >
 let wasNight = false;
 // ===== 말풍선 =====
 const LINES = {
-  ttd: ['프리미엄 3억!', '지금 안 사면 늦어요~', '분양권 급매 있어요!', '딱 한 자리 남았어요!', '로열층 로열동!'],
-  yg: ['대출 한도…', '영혼까지 끌어모아…', '금리가… 올랐어…', 'DSR… DSR…', '마이너스 통장…'],
-  ij: ['여기 남향이네?', '학군 좋다…', '역까지 몇 분?', '시세 얼마야?', '뷰 좋다…'],
-  gh: ['내 집은 어디에…', '청약 가점 84점인데…', '전세 만기가…', '나도 입주하고 싶어…', '여기 몇 동이에요…', '무순위 줍줍…'],
+  ttd: ['프리미엄 3억! 오늘만 이 가격!', '사장님, 일단 가계약금만!', '프리미엄 3억!', '지금 안 사면 늦어요~', '분양권 급매 있어요!', '딱 한 자리 남았어요!', '로열층 로열동!'],
+  yg: ['금리가 왜 또 올라… 내 월급…', '원리금만 월 400이야…', '대출 한도…', '영혼까지 끌어모아…', '금리가… 올랐어…', 'DSR… DSR…', '마이너스 통장…'],
+  ij: ['여기 실거래가 얼마예요?', '초품아에 역세권이네…', '여기 남향이네?', '학군 좋다…', '역까지 몇 분?', '시세 얼마야?', '뷰 좋다…'],
+  gh: ['청약통장 20년인데…', '이번에도 예비 999번…', '내 집은 어디에…', '청약 가점 84점인데…', '전세 만기가…', '나도 입주하고 싶어…', '여기 몇 동이에요…', '무순위 줍줍…'],
 };
 const ZNAME = { ttd: '떳다방 좀비', yg: '영끌 좀비', ij: '임장 좀비' };
 function talk(o, kind) { o.tk = (o.tk || rnd(3, 9)) - 1 / 60; if (o.tk <= 0) { o.tk = rnd(6, 13); o.line = LINES[kind][ri(0, LINES[kind].length - 1)]; o.lineT = 2.6; } if (o.lineT) o.lineT = Math.max(0, o.lineT - 1 / 60); }
@@ -588,7 +598,7 @@ function update(dt) {
   P.inv = Math.max(0, P.inv - dt);
   for (const it of ITEMS) { if (it.k === 'mo') { misTouch(it); continue; } if (it.got || Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y) > .6) continue; it.got = 1; beep(660, .12);
     if (it.k === 'key') { fuses++; it.fac.done = 1; beep(880, .25, 'square', .06); beep(1320, .3, 'sine', .05); stat('item', it.fac.id);
-      say(fuses < NEED ? `${it.ic} <b>${it.nm}</b> 획득! (${fuses}/${NEED}) 🚪 출구로 나가요` : `${it.ic} 마지막 물품 획득! <b>둔촌동역 게이트</b>가 열렸어요!`, 3500); if (fuses >= NEED) openGate(); }
+      say(fuses < NEED ? `${it.ic} <b>${it.nm}</b> 획득! (${fuses}/${NEED}) 🚪 출구로 나가요` : `${it.ic} <b>7번째 비상 물품</b> 획득! 밖으로 나가면 관리사무소 방송이 다시 시작돼요…`, 3500); if (fuses >= NEED) openGate(); }
     if (it.k === 'fuse') { fuses++; beep(880, .25, 'square', .06); beep(1320, .3, 'sine', .05); say(fuses < 3 ? `⚡ ${it.z} 퓨즈 획득! (${fuses}/3)` : '⚡ 퓨즈 3개 완성! <b>둔촌동역 게이트</b>가 열렸어요! 왼쪽 아래로!', 3500); stat('fuse', 'f' + fuses);
       if (fuses >= 3) { gateOpen = true; for (const [x, y] of gateTiles) M[y * W + x] = G; for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); } }
     if (it.k === 'bat') { P.bat = Math.min(100, P.bat + 45); say('🔋 배터리 교체! 손전등이 밝아졌어요', 1600); }
@@ -599,6 +609,9 @@ function update(dt) {
     if (it.k === 'chicken') { P.fx.chicken = 12; P.bait = { x: P.x, y: P.y }; say('🍗 치킨 냄새! 12초 동안 좀비들이 치킨 쪽으로 몰려가요', 2200); }
   }
   reveal(); if ((mmT -= dt) <= 0) { mmT = .15; drawMM(); const mt = INDOOR ? misText(INDOOR) : ''; const mb = $('#mis'); mb.style.display = mt ? 'block' : 'none'; if (mt && mb.innerHTML !== mt) mb.innerHTML = mt; }
+  if (finalT > 0 && !INDOOR) { finalT -= dt; if (finalT <= 0) { finalT = 0; openGate_real(); } }
+  if (fuses >= NEED && !INDOOR && P.hidden && P.hidden.k === 'door') { hideHome += dt; if (hideHome > 8) return hiddenEnd(); } else hideHome = 0;
+  if (now > 300 && nightLv() > .5 && (midT = (midT || 0) - dt) <= 0) { midT = 12; if (!INDOOR && Z.length < 60) { for (let i = 0; i < 3; i++) addZombie(14); if (!midSaid) { midSaid = 1; say('🌑 <b>심야</b>가 됐어요… 좀비가 대량으로 쏟아져 나와요!', 3000); } } }
   doorCD = Math.max(0, doorCD - dt); P.freeze = Math.max(0, (P.freeze || 0) - dt);
   const tk = P.tx + ',' + P.ty; if (tk !== lastTile && doorCD <= 0) { lastTile = tk;
     if (INDOOR) { for (const e of INDOOR.lv.exits) if (P.tx >= e.x0 && P.tx <= e.x1 && P.ty >= e.y0 && P.ty <= e.y1) { if (e.to === 'out') return exitFac(); loadLevel(INDOOR, e.to, e.at); say(e.to === 'sauna' ? '⬇️ 계단을 내려와 <b>지하2층 사우나</b>에 왔어요' : '⬆️ <b>지하1층 피트니스</b>로 올라왔어요', 2000); beep(330, .2, 'triangle', .05); return; } }
@@ -606,7 +619,7 @@ function update(dt) {
   if (!INDOOR && gateOpen && P.y < GATE_Y + 1.2 && P.x > GATE_X0 && P.x < GATE_X1 + 1) return win();
   flowT -= dt; if (flowT <= 0) { calcFlow(); flowT = .3; }
   let nearest = 99;
-  const zMul = 1 + nl;                                   // 낮 1배 · 밤 2배
+  const sunset = (now % CYC) > DAY - 20 && nl < .5; const zMul = (1 + nl) * (sunset ? 1.3 : 1) * (now > 300 && nl > .5 ? 1.15 : 1);                                   // 낮 1배 · 밤 2배
   for (const z of Z) {
     const dx = P.x - z.x, dy = P.y - z.y, d = Math.hypot(dx, dy); nearest = Math.min(nearest, d);
     let sees = false;
@@ -627,7 +640,7 @@ function update(dt) {
       return Math.random() < .1 ? null : o.dir;
     });
     talk(z, z.t);
-    if (d < .62 && !P.hidden) hit(`🧟 ${ZNAME[z.t]}에게 붙잡혔어요!`, z);
+    if (d < .62 && !P.hidden) { killer = z.t; hit(`🧟 ${ZNAME[z.t]}에게 붙잡혔어요!`, z); }
   }
   for (const g of GH) {
     const dx = P.x - g.x, dy = P.y - g.y, d = Math.hypot(dx, dy) || .01;
@@ -640,7 +653,7 @@ function update(dt) {
     g.x = clamp(g.x, 1, W - 1); g.y = clamp(g.y, 1, H - 1);
     talk(g, 'gh');
     nearest = Math.min(nearest, d + 1);
-    if (d < .6 && !P.hidden && !P.fx.deed) { hit('👻 무주택자 유령이 몸을 통과했어요! 오싹…', null); const a = rnd(0, 6.28); g.x = clamp(P.x + Math.cos(a) * 18, 2, W - 2); g.y = clamp(P.y + Math.sin(a) * 18, 2, H - 2); }
+    if (d < .6 && !P.hidden && !P.fx.deed) { killer = 'gh'; hit('👻 무주택자 유령이 몸을 통과했어요! 오싹…', null); const a = rnd(0, 6.28); g.x = clamp(P.x + Math.cos(a) * 18, 2, W - 2); g.y = clamp(P.y + Math.sin(a) * 18, 2, H - 2); }
   }
   spawnT += dt; if (spawnT > 45) { spawnT = 0; if (!INDOOR) { addZombie(14); addZombie(14); if (GH.length < 6) addGhost(); } }
   beatT -= dt; if (nearest < 7 && beatT <= 0 && !P.hidden) { beep(60, .12, 'sine', .18); setTimeout(() => beep(55, .1, 'sine', .12), 140); beatT = .35 + nearest * .12; if (navigator.vibrate && store.get('vib', 1) && nearest < 3) navigator.vibrate(30); }
@@ -817,12 +830,12 @@ function target() {
     const st = INDOOR.ms, m = misOf(INDOOR); if (m && st && !INDOOR.done && !st.ready) { let best = null, bd = 1e9; for (const o of ITEMS) { if (o.k !== 'mo' || o.gone) continue; if (o.t === 'sw' && (o.on || o.n !== st.seq + 1)) continue; if (o.t === 'term' && st.got < m.clue.n) continue; if (o.t === 'lock' && (!st.knows || o.no !== st.no)) continue; const d = Math.hypot(o.x - P.x, o.y - P.y); if (d < bd) { bd = d; best = { x: o.x + .5, y: o.y + .5 }; } } if (best) return best;
       if (m.t === 'locker') { const want = st.knows ? 'sauna' : 'fit'; if (INDOOR.lv.key !== want) { const e = INDOOR.lv.exits.find(e => e.to === want); if (e) return { x: (e.x0 + e.x1 + 1) / 2, y: (e.y0 + e.y1 + 1) / 2 }; } } } const ex = INDOOR.lv.exits, want = INDOOR.done ? 'out' : (FAC_LV[INDOOR.id] || {}).item, e = ex.find(e => e.to === (INDOOR.done ? (INDOOR.lv.key === 'sauna' ? 'fit' : 'out') : want)) || ex.find(e => e.to === 'out') || ex[0]; return { x: (e.x0 + e.x1 + 1) / 2, y: (e.y0 + e.y1 + 1) / 2 }; }
   if (!gateOpen) { let b = null, bd = 1e9; for (const f of FAC) { if (f.done) continue; const d = Math.hypot(f.ex + .5 - P.x, f.ey + .5 - P.y); if (d < bd) { bd = d; b = { x: f.ex + .5, y: f.ey + .5 }; } } if (b) return b; }
-  if (gateOpen) return { x: (GATE_X0 + GATE_X1 + 1) / 2, y: GATE_Y + .5 }; let b = null, bd = 1e9; for (const it of ITEMS) { if (it.k !== 'fuse' || it.got) continue; const d = Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y); if (d < bd) { bd = d; b = { x: it.x + .5, y: it.y + .5 }; } } return b; }
+  if (fuses >= NEED || gateOpen) return { x: (GATE_X0 + GATE_X1 + 1) / 2, y: GATE_Y + .5 }; let b = null, bd = 1e9; for (const it of ITEMS) { if (it.k !== 'fuse' || it.got) continue; const d = Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y); if (d < bd) { bd = d; b = { x: it.x + .5, y: it.y + .5 }; } } return b; }
 
 // ===== HUD·메시지 =====
 function say(h, ms) { const m = $('#msg'); m.innerHTML = h; m.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove('on'), ms || 2000); }
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-function hud() { $('#hp').textContent = '❤️'.repeat(Math.max(0, P.hp)) + '🖤'.repeat(Math.max(0, 3 - P.hp)); $('#bat').style.width = P.bat + '%'; $('#bat').style.background = P.bat < 20 ? '#ff5a5a' : '#ffd84d'; $('#sta').style.width = P.sta + '%'; $('#fz').textContent = gateOpen ? '🚇 탈출!' : `🎒 ${fuses}/${NEED}`; const tt = now % CYC, nl = nightLv(); $('#tm').textContent = nl > .5 ? `🌙 아침까지 ${Math.ceil(CYC - tt)}s` : `☀️ 밤까지 ${Math.max(0, Math.ceil(DAY - 8 - tt))}s`; $('#tm').style.color = nl > .5 ? '#9fb4ff' : (DAY - 8 - tt < 10 ? '#ffb46b' : '#fff');
+function hud() { $('#hp').textContent = '❤️'.repeat(Math.max(0, P.hp)) + '🖤'.repeat(Math.max(0, 3 - P.hp)); $('#bat').style.width = P.bat + '%'; $('#bat').style.background = P.bat < 20 ? '#ff5a5a' : '#ffd84d'; $('#sta').style.width = P.sta + '%'; $('#fz').textContent = gateOpen ? '🚇 탈출!' : `🎒 ${fuses}/${NEED}`; const tt = now % CYC, nl = nightLv(); $('#tm').textContent = finalT > 0 ? `🚨 게이트 개방까지 ${Math.ceil(finalT)}s` : nl > .5 ? `${now > 300 ? '🌑 심야' : '🌙 밤'} · 아침까지 ${Math.ceil(CYC - tt)}s` : `${tt > DAY - 20 ? '🌇 일몰' : '☀️ 낮'} · 밤까지 ${Math.max(0, Math.ceil(DAY - 8 - tt))}s`; if (finalT > 0) $('#tm').style.color = '#ff6b6b'; if (!(finalT > 0)) $('#tm').style.color = nl > .5 ? '#9fb4ff' : (DAY - 8 - tt < 10 ? '#ffb46b' : '#fff');
   const fxs = [['shoe', '👟'], ['deed', '📄'], ['lamp', '🔦'], ['chicken', '🍗']].filter(([k]) => P.fx[k] > 0).map(([k, i]) => i + Math.ceil(P.fx[k])); $('#fx').style.display = fxs.length ? 'block' : 'none'; $('#fx').textContent = fxs.join(' '); }
 
 // ===== 배치도 =====
@@ -847,21 +860,26 @@ let pauseAt = 0; function t0Pause() { if (pauseAt) { t0 += performance.now() - p
 // ===== 끝 =====
 function win() {
   store.set('wins', store.get('wins', 0) + 1); state = 'end'; const sec = now, best = store.get('best', 0); const nb = !best || sec < best; if (nb) store.set('best', sec);
-  const grade = sec < 150 ? ['S', '전설의 탈출러'] : sec < 240 ? ['A', '둔촌 스피드러너'] : sec < 360 ? ['B', '침착한 생존자'] : ['C', '겨우 살아남은 입주민'];
+  const grade = sec < 60 ? ['SSS', '포레온 마스터'] : sec < 120 ? ['SS', '로열동 로열층'] : sec < 180 ? ['S', '청약 만점자'] : sec < 300 ? ['A', '성공한 실거주자'] : sec < 600 ? ['B', '평범한 입주민'] : ['C', '길 잃은 임장객']; store.set('end_win', 1);
   stat('win', 'g' + grade[0].toLowerCase()); beep(523, .2); setTimeout(() => beep(659, .2), 160); setTimeout(() => beep(784, .4), 320);
-  end(`<div class="kick">ESCAPED</div><h2>🚇 둔촌동역 탈출 성공!</h2><p>새벽 첫차가 들어오는 소리. 뒤를 돌아보니 단지의 불이 하나둘 다시 켜지고 있었다.</p>
+  end(`<div class="kick">ENDING 01 · 무사 탈출</div><h2>🚇 둔촌동역 탈출 성공!</h2><p>새벽 첫차가 들어오는 소리. 뒤를 돌아보니 단지의 불이 하나둘 다시 켜지고 있었다.<br><b>"내 집 마련보다 어려운 건 내 집에서 나오는 일이었다."</b></p>
     <div class="stat"><div><b>${fmt(sec)}</b><small>탈출 시간</small></div><div><b>${grade[0]}</b><small>${grade[1]}</small></div><div><b>${P.hp}❤️</b><small>남은 체력</small></div></div>
     ${nb ? '<p>🏅 <b>내 최고 기록 갱신!</b></p>' : `<p class="small">내 최고 기록 ${fmt(best)}</p>`}
     <button class="btn y" id="bShare">💬 친구에게 기록 자랑하기</button><button class="btn" id="bAgain">🔁 다시 탈출하기</button><button class="btn g" id="bHome">처음으로</button>`, `🧟 올림픽파크포레온 탈출 성공! ${fmt(sec)} (${grade[0]}등급 ${grade[1]})`);
 }
+const ENDS = { ttd: ['ENDING 02 · 떴다방 취업', '🪧 떳다방 좀비에게 잡혔다', '"사장님, 저도 이제 물건 하나 소개해 드릴게요."'], yg: ['ENDING 03 · 영끌의 최후', '💸 영끌 좀비에게 잡혔다', '"대출 만기까지 앞으로 39년 11개월."'],
+  gh: ['ENDING 04 · 무주택자 유령', '👻 무주택자 유령이 되었다', '"다음 청약에서는 꼭 당첨되기를…"'], ij: ['ENDING 05 · 영원한 임장객', '📋 임장 좀비 무리에 합류했다', '"여기 실거래가 얼마예요? …얼마예요? …얼마예요?"'] };
+function hiddenEnd() { state = 'end'; stat('win', 'hidden'); store.set('end_hidden', 1); beep(523, .3); setTimeout(() => beep(784, .5), 250);
+  end(`<div class="kick">HIDDEN ENDING · 그냥 살겠습니다</div><h2>🏊 ⛳ 🌃</h2><p>탈출 물품 7개를 품에 안고 현관문을 조용히 닫았다.<br><b>"수영장에 골프장에 스카이라운지까지 있는데… 굳이 나가야 하나?"</b></p><p class="small">히든 엔딩 해금! 버틴 시간 ${fmt(now)}<br>실존 단지 이름만 빌린 가상의 코믹 호러예요. 실제 단지·주민과 관계없어요.</p>
+    <button class="btn y" id="bShare">💬 친구에게 자랑하기</button><button class="btn" id="bAgain">🔁 다시 하기</button><button class="btn g" id="bHome">처음으로</button>`, '🏠 올림픽파크포레온에서 히든 엔딩 "그냥 살겠습니다"를 봤어요… 너도 찾을 수 있어?'); }
 function lose(text) {
-  state = 'end'; stat('lose', 'f' + fuses);
-  end(`<div class="kick">GAME OVER</div><h2>🧟 좀비가 되어 입주했습니다</h2><p>${text}<br>탈출 물품 ${fuses}/${NEED}개 · 버틴 시간 ${fmt(now)}</p>
+  state = 'end'; stat('lose', 'f' + fuses); const E = ENDS[killer] || ENDS.ttd; store.set('end_' + (killer || 'ttd'), 1);
+  end(`<div class="kick">${E[0]} · 등급 F (포레온 영구 거주자)</div><h2>${E[1]}</h2><p><b>${E[2]}</b><br><br>${text}<br>탈출 물품 ${fuses}/${NEED}개 · 버틴 시간 ${fmt(now)}</p>
     ${revived ? '' : '<button class="btn y" id="bRevive">🎬 광고 보고 그 자리에서 부활 (❤️×2)</button>'}
     <button class="btn" id="bAgain">🔁 처음부터 다시</button><button class="btn g" id="bShare">💬 친구에게 도전장 보내기</button><button class="btn g" id="bHome">처음으로</button>`, `🧟 올림픽파크포레온에서 탈출 물품 ${fuses}/${NEED}개까지 모으고 좀비가 됐어요… 너는 탈출할 수 있어?`);
 }
 function end(html, shareText) {
-  document.body.classList.remove('playing'); $('#hide').style.display = 'none'; $('#hud').style.display = 'none'; $('#endBox').innerHTML = html; $('#sEnd').classList.add('on');
+  html = html.replace('</p>', '</p>') + (html.includes('가상의 코믹') ? '' : '<p class="small">실존 단지 이름만 빌린 가상의 코믹 호러예요. 실제 단지·주민과 관계없어요.</p>'); document.body.classList.remove('playing'); $('#hide').style.display = 'none'; $('#hud').style.display = 'none'; $('#endBox').innerHTML = html; $('#sEnd').classList.add('on');
   $('#bAgain').onclick = () => { $('#sEnd').classList.remove('on'); start(); };
   $('#bHome').onclick = () => { $('#sEnd').classList.remove('on'); $('#sTitle').classList.add('on'); state = 'title'; showBest(); };
   $('#bShare').onclick = () => share(shareText);
@@ -894,7 +912,7 @@ $('#popX').onclick = () => $('#sPop').classList.remove('on');
 function sndOn() { return store.get('snd', 1); }
 function openTitleMenu(m) {
   if (m === 'help') pop('<h2>📖 도움말</h2><div class="rules">' + RULES_HTML + '</div><p class="small">이동: 화면 왼쪽을 끌기 / 방향키·WASD · 달리기: 버튼 / Shift · 숨기: E·Space · 지도: M</p><p class="small">실존 단지 이름만 빌린 <b>가상의 공포 게임</b>이에요. 배치는 게임용으로 단순화했고 실제 단지·주민과는 관계없어요.</p>');
-  if (m === 'rec') { const b = store.get('best', 0), w = store.get('wins', 0), pl = store.get('plays', 0); pop(`<h2>👑 탈출 기록</h2><div class="stat"><div><b>${b ? fmt(b) : '-'}</b><small>최고 기록</small></div><div><b>${w}</b><small>탈출 성공</small></div><div><b>${pl}</b><small>도전 횟수</small></div></div><p class="small" style="text-align:center">기록은 이 기기에만 저장돼요</p>`); }
+  if (m === 'rec') { const b = store.get('best', 0), w = store.get('wins', 0), pl = store.get('plays', 0); pop(`<h2>👑 탈출 기록</h2><div class="stat"><div><b>${b ? fmt(b) : '-'}</b><small>최고 기록</small></div><div><b>${w}</b><small>탈출 성공</small></div><div><b>${pl}</b><small>도전 횟수</small></div></div><h3 style="margin-top:12px">🎬 엔딩 도감</h3>` + [['win', '01 무사 탈출'], ['ttd', '02 떴다방 취업'], ['yg', '03 영끌의 최후'], ['gh', '04 무주택자 유령'], ['ij', '05 영원한 임장객'], ['hidden', 'HIDDEN ?']].map(([k, n]) => `<div class="tog"><span>${store.get('end_' + k, 0) ? '✅ ' + (k === 'hidden' ? 'HIDDEN 그냥 살겠습니다' : n) : '🔒 ' + (k === 'hidden' ? '??? (모든 물품을 모은 뒤…)' : n)}</span></div>`).join('') + `<p class="small" style="text-align:center">기록은 이 기기에만 저장돼요</p>`); }
   if (m === 'set') { pop(`<h2>⚙️ 설정</h2><div class="tog"><span>🔊 소리</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tSnd">${sndOn() ? '켜짐' : '꺼짐'}</button></div><div class="tog"><span>📳 진동</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tVib">${store.get('vib', 1) ? '켜짐' : '꺼짐'}</button></div><button class="btn g" id="tReset">기록 초기화</button><p class="small"><a href="/">← aptgame.kr 다른 부동산 게임</a></p>`);
     $('#tSnd').onclick = () => { store.set('snd', sndOn() ? 0 : 1); openTitleMenu('set'); }; $('#tVib').onclick = () => { store.set('vib', store.get('vib', 1) ? 0 : 1); openTitleMenu('set'); };
     $('#tReset').onclick = e => { if (e.target.dataset.ok) { store.set('best', 0); store.set('wins', 0); store.set('plays', 0); showBest(); openTitleMenu('set'); } else { e.target.dataset.ok = 1; e.target.textContent = '정말요? 한 번 더 누르면 지워져요'; } }; }
@@ -917,8 +935,17 @@ function loop(ts) {
   if (state === 'play') { update(dt); if (state === 'play') { draw(); hud(); } }
   requestAnimationFrame(loop);
 }
+const PROLOGUE = [
+  ['PROLOGUE', '입주 첫날', '2026년 어느 날, 대한민국 최대 규모의 아파트 단지 올림픽파크포레온.\n\n오랜 기다림 끝에 내 집 마련에 성공한 당신. 설레는 마음으로 입주를 마치고 단지 산책에 나선다.'],
+  ['PROLOGUE', '오후 6시', '갑자기 단지 전체가 정전된다.\n엘리베이터가 멈추고 공동현관이 잠기기 시작한다.\n\n관리사무소에서 마지막 안내방송이 흘러나온다.'],
+  ['📢 관리사무소', '안내방송', '"주민 여러분, 현재 원인을 알 수 없는 이상 현상이 발생하고 있습니다.\n단지 내 일부 주민들이 이상행동을 보이고 있습니다.\n둔촌동역 게이트를 개방하려면 커뮤니티 시설 7곳에 보관된 비상 물품이 필요합니다.\n반드시 해가 지기 전에… 치지직…"'],
+  ['…', '누군가 다가온다', '방송이 끊기고, 어둠 속에서 누군가 다가온다.\n\n"사장님… 프리미엄 3억에 하나 잡으시죠…"\n\n당신의 목표는 단 하나.\n살아서 포레온을 탈출하는 것이다.'],
+];
+function story(pages, done) { let i = 0, typing = null; const show = () => { const [k, h, t] = pages[i]; $('#stK').textContent = k; $('#stH').textContent = h; const el = $('#stP'); el.textContent = ''; let n = 0; clearInterval(typing); typing = setInterval(() => { n += 2; el.textContent = t.slice(0, n); if (n >= t.length) { clearInterval(typing); typing = null; } }, 22); $('#stN').textContent = i < pages.length - 1 ? '계속 ▶' : '시작 ▶'; };
+  $('#stN').onclick = () => { if (typing) { clearInterval(typing); typing = null; $('#stP').textContent = pages[i][2]; return; } i++; if (i >= pages.length) { $('#sStory').classList.remove('on'); done(); } else show(); };
+  $('#sStory').classList.add('on'); show(); }
 function start() { newGame(); document.body.classList.add('playing'); $('#hud').style.display = 'flex'; last = performance.now(); }
-$('#bStart').onclick = () => { $('#sTitle').classList.remove('on'); beep(1, .01); start(); };
+$('#bStart').onclick = () => { $('#sTitle').classList.remove('on'); beep(1, .01); if (!store.get('seenPro', 0)) { store.set('seenPro', 1); story(PROLOGUE, start); } else story(PROLOGUE.slice(2), start); };
 requestAnimationFrame(loop);
 </script>
 </body>
