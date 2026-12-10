@@ -337,7 +337,7 @@ function loadLevel(f, key, at) {
   ITEMS = []; Z = []; GH = []; const itemLv = (FAC_LV[f.id] || {}).item || key;
   misPlace(f, key, sp);
   if (false && key === itemLv && !f.done) { const far = []; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (!SOLID.has(M[y * W + x]) && reach[y * W + x] && Math.hypot(x - sp.x, y - sp.y) > Math.min(W, H) * .6) far.push({ x, y }); const kp = far.length ? far[ri(0, far.length - 1)] : freeTile(null, 6); ITEMS.push({ ...kp, k: 'key', nm: f.item.nm, ic: f.item.ic, fuse: f.item.fuse, fac: f }); }
-  for (const k of ['bat', 'drink', ['ext', 'club', 'umb'][ri(0, 2)]]) ITEMS.push({ ...freeTile(null, 4), k });
+  for (const k of ['bat', 'drink', 'drink', ['ext', 'club', 'umb'][ri(0, 2)], ['ext', 'club', 'umb'][ri(0, 2)], ['shoe', 'deed', 'lamp', 'chicken'][ri(0, 3)], ['shoe', 'deed', 'lamp', 'chicken'][ri(0, 3)]]) { const t = freeTile(null, 3); if (t) ITEMS.push({ ...t, k }); } // 실내 아이템: 배터리·박카스·무기 2·보조템 2
   const zn = Math.round(f.zn * (W * H) / (34 * 22) ** 1 * .5 + f.zn * .5); for (let i = 0; i < Math.min(12, zn); i++) { const z = addZombie(7); z.st = 'wander'; }
 }
 function enterFac(f) {
@@ -357,7 +357,7 @@ function enterFac_old(f) {
   ITEMS = []; const far = [];
   for (let y = 2; y < 9; y++) for (let x = 2; x < IW - 2; x++) if (!SOLID.has(M[y * W + x]) && reach[y * W + x]) far.push({ x, y });
   const kp = far[ri(0, far.length - 1)]; ITEMS.push({ ...kp, k: 'key', nm: f.item.nm, ic: f.item.ic, fuse: f.item.fuse, fac: f });
-  for (const k of ['bat', 'drink', ['ext', 'club', 'umb'][ri(0, 2)]]) ITEMS.push({ ...freeTile(null, 4), k });
+  for (const k of ['bat', 'drink', 'drink', ['ext', 'club', 'umb'][ri(0, 2)], ['ext', 'club', 'umb'][ri(0, 2)], ['shoe', 'deed', 'lamp', 'chicken'][ri(0, 3)], ['shoe', 'deed', 'lamp', 'chicken'][ri(0, 3)]]) { const t = freeTile(null, 3); if (t) ITEMS.push({ ...t, k }); } // 실내 아이템: 배터리·박카스·무기 2·보조템 2
   Z = []; GH = []; for (let i = 0; i < f.zn; i++) { const z = addZombie(7); z.st = 'wander'; }
   doorCD = 1; P.freeze = .5; shake = .3; beep(220, .3, 'triangle', .06); say(`🚪 <b>${f.ic} ${f.n}</b> 안으로 들어왔어요. 어딘가에 <b>${f.item.ic} ${f.item.nm}</b>이(가) 있어요!`, 3200); stat('enter', f.id);
 }
