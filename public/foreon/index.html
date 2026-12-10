@@ -30,9 +30,9 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hide{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 122px);width:84px;min-height:64px;border-radius:18px;background:rgba(80,200,140,.35);border:2px solid #5de0a0;color:#fff;font-weight:800;font-size:14px;z-index:6;display:none;line-height:1.25;padding:6px}
 #hide small{display:block;font-size:11px;opacity:.85}
 #fx{font-size:12px}
-#sTitle{background:#07080c url(img/title.webp) center/cover no-repeat!important}#sTitle::before{content:'';position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.45);-webkit-backdrop-filter:blur(18px) brightness(.45)}
-.tw{position:relative;width:min(100vw,calc(100dvh * 1086 / 1448));aspect-ratio:1086/1448;margin:auto}
-@supports not (aspect-ratio:1/1){.tw{width:min(100vw,75vh);height:calc(min(100vw,75vh) * 1448 / 1086)}}
+#sTitle{background:#07080c url(img/title.webp?v=3) center/cover no-repeat!important}#sTitle::before{content:'';position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.45);-webkit-backdrop-filter:blur(18px) brightness(.45)}
+.tw{position:relative;width:min(100vw,calc(100dvh * 941 / 1672));aspect-ratio:941/1672;margin:auto}
+@supports not (aspect-ratio:1/1){.tw{width:min(100vw,56.3vh);height:calc(min(100vw,56.3vh) * 1672 / 941)}}
 .tw img{width:100%;height:100%;display:block;border-radius:0}
 .hs{position:absolute;background:transparent;border:0;border-radius:40px;cursor:pointer}
 .hs:active{background:rgba(255,255,255,.12)}
@@ -95,13 +95,13 @@ a{color:#9ec5ff}
 <button id="hide"></button>
 
 <div class="scr on" id="sTitle" style="padding:0;background:#07080c">
-  <div class="tw"><img src="img/title.webp" alt="올림픽파크포레온에서 탈출하기">
-    <button class="hs" id="bStart" style="left:14.7%;top:70.3%;width:70.5%;height:9.5%" aria-label="손전등 켜고 출발"></button>
-    <button class="hs" data-m="help" style="left:21.4%;top:84.4%;width:19.6%;height:8%" aria-label="도움말"></button>
-    <button class="hs" data-m="rec" style="left:41%;top:84.4%;width:19.8%;height:8%" aria-label="탈출 기록"></button>
-    <button class="hs" data-m="set" style="left:60.8%;top:84.4%;width:18%;height:8%" aria-label="설정"></button>
-    <button class="chip" data-m="shop" style="left:3%;top:2%">🛒 상점</button>
-    <button class="chip" data-m="don" id="chipDon" style="right:3%;top:2%">💛 응원하기</button>
+  <div class="tw"><img src="img/title.webp?v=3" alt="올림픽파크포레온에서 탈출하기">
+    <button class="hs" id="bStart" style="left:13.6%;top:69%;width:73%;height:7.6%" aria-label="손전등 켜고 출발"></button>
+    <button class="hs" data-m="help" style="left:20.7%;top:79.5%;width:19.9%;height:6%" aria-label="도움말"></button>
+    <button class="hs" data-m="rec" style="left:40.6%;top:79.5%;width:20.5%;height:6%" aria-label="탈출 기록"></button>
+    <button class="hs" data-m="set" style="left:61.1%;top:79.5%;width:18.4%;height:6%" aria-label="설정"></button>
+    <button class="hs" data-m="shop" style="left:2.5%;top:12.4%;width:15.6%;height:4.3%" aria-label="상점"></button>
+    <button class="chip" data-m="don" id="chipDon" style="right:3%;top:3%">💛 응원하기</button>
     <p class="best" id="best"></p>
   </div>
 </div>
@@ -387,7 +387,8 @@ function buildMap() {
   };
   ground = renderGround();
 }
-const START = { x: 48, y: 25 };
+const HOME = { x: 48, y: 25 }; // 시작 지점은 항상 여기(단지 중앙 큰길) — 시설 안에서 끝나도 바뀌지 않게
+const START = { x: HOME.x, y: HOME.y };
 function nearStart(x, y) { return Math.abs(x - START.x) < 5 && Math.abs(y - START.y) < 4; }
 const tile = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? F : M[y * W + x];
 const solidT = (x, y) => SOLID.has(tile(x, y));
@@ -486,7 +487,8 @@ let HIDES = [], P, Z, GH, ITEMS, state = 'title', t0 = 0, now = 0, fuses = 0, ga
 const keys = {}; let joy = null, runHeld = false;
 function mkWalker(x, y, dir) { return { tx: x, ty: y, nx: x, ny: y, prog: 1, x: x + .5, y: y + .5, dir: dir || 'down', step: 0 }; }
 function newGame() {
-  buildMap(); calcReach();
+  INDOOR = null; START.x = HOME.x; START.y = HOME.y;
+  buildMap(); START.x = HOME.x; START.y = HOME.y; calcReach();
   P = Object.assign(mkWalker(START.x, START.y, 'up'), { a: -Math.PI / 2, hp: 3, bat: 100, sta: 100, inv: 0, hideG: 100, hidden: null, fx: { shoe: 0, deed: 0, lamp: 0, chicken: 0 } });
   wasNight = false; HIDES = [];
   for (const [x, y, n] of FDOORS) HIDES.push({ x, y, k: 'door', n });
