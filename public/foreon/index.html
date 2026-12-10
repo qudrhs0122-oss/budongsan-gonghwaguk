@@ -29,6 +29,21 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hide{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 122px);width:84px;min-height:64px;border-radius:18px;background:rgba(80,200,140,.35);border:2px solid #5de0a0;color:#fff;font-weight:800;font-size:14px;z-index:6;display:none;line-height:1.25;padding:6px}
 #hide small{display:block;font-size:11px;opacity:.85}
 #fx{font-size:12px}
+#sTitle{background:#07080c url(img/title.webp) center/cover no-repeat!important}#sTitle::before{content:'';position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.45);-webkit-backdrop-filter:blur(18px) brightness(.45)}
+.tw{position:relative;width:min(100vw,calc(100dvh * 1086 / 1448));aspect-ratio:1086/1448;margin:auto}
+@supports not (aspect-ratio:1/1){.tw{width:min(100vw,75vh);height:calc(min(100vw,75vh) * 1448 / 1086)}}
+.tw img{width:100%;height:100%;display:block;border-radius:0}
+.hs{position:absolute;background:transparent;border:0;border-radius:40px;cursor:pointer}
+.hs:active{background:rgba(255,255,255,.12)}
+#bStart.hs{animation:pulse 1.6s infinite}@keyframes pulse{50%{box-shadow:0 0 30px rgba(255,80,120,.6)}}
+.chip{position:absolute;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(10,8,20,.7);color:#fff;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(4px)}
+.tw .best{position:absolute;left:0;right:0;top:94%;text-align:center;font-size:12px;font-weight:800;color:#ffe08a;text-shadow:0 1px 3px #000;margin:0}
+.pop{max-height:86vh;overflow:auto;text-align:left}.pop h2{text-align:center}
+.shopI{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;margin:8px 0}
+.shopI .ic{font-size:28px}.shopI b{display:block}.shopI small{color:#c4c8d2;font-size:12px}.shopI button{margin-left:auto;padding:8px 10px;border-radius:10px;border:0;background:#ffc400;font-weight:800;white-space:nowrap}
+.shopI button[disabled]{background:#555;color:#bbb}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+
 #mm{position:fixed;left:auto;bottom:auto;right:8px;top:calc(env(safe-area-inset-top) + 52px);width:150px;height:100px;border-radius:12px;border:2px solid rgba(255,216,77,.7);background:#05060a;z-index:6;display:none;box-shadow:0 4px 14px rgba(0,0,0,.6);cursor:pointer}
 body.playing #mm{display:block}
 #mis{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 52px);max-width:58%;background:rgba(40,16,60,.85);border:1px solid #b590ff;border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.45;z-index:6;display:none;pointer-events:none}
@@ -77,30 +92,24 @@ a{color:#9ec5ff}
 <button id="run">달리기</button>
 <button id="hide"></button>
 
-<div class="scr on" id="sTitle"><div class="box">
-  <div class="kick">정전된 단지 · 해가 지기 전에</div>
-  <h1>🧟 올림픽파크포레온에서<br>탈출하기 👻</h1>
-  <p>입주 첫날, 단지 전체가 정전되고 정체불명의 좀비가 나타났다.<br>관리사무소 방송이 끊기기 직전 마지막 한마디.<br><b>"둔촌동역 게이트를 열려면… 단지 시설 7곳에 남겨둔 탈출 물품이 전부 필요합니다…"</b></p>
-  <div class="rules">
-    🚪 <b>경로당·휘트니스·게스트하우스·어린이집·작은도서관·주민공동시설·스카이라운지</b> 안으로 들어가 <b>방탈출 미션</b>을 풀고 <b>탈출 물품 7개</b>를 모아 <b>둔촌동역 게이트</b>(아래 가운데)로 탈출!<br>🧩 금고 비밀번호·순서 스위치·락커 찾기·책 수집… 시설마다 미션이 달라요<br>🗺️ 오른쪽 위 미니맵: 가 본 곳만 밝아져요<br>
-    ☀️ <b>낮</b>엔 좀비가 느려요 · 🌙 <b>밤</b>엔 좀비가 <b>2배</b> 빨라지고 유령이 나와요<br>
-    🧟 <b>떳다방 좀비</b> "프리미엄 3억!" · <b>영끌 좀비</b> 보면 폭주 · <b>임장 좀비</b> 3마리씩 몰려다녀요<br>
-    👻 <b>무주택자 유령</b>: 벽을 뚫고 와요. <b>손전등을 비추면 멈춰요</b><br>
-    🚪 아파트 <b>현관</b>·🗑️ <b>분리수거장</b>에서 <b>숨기</b>! (숨 참기 게이지만큼)<br>
-    🔋배터리 🥤박카스 👟러닝화 📄등기부등본(유령 퇴치) 🔦서치라이트 🍗치킨(좀비 유인)
+<div class="scr on" id="sTitle" style="padding:0;background:#07080c">
+  <div class="tw"><img src="img/title.webp" alt="올림픽파크포레온에서 탈출하기">
+    <button class="hs" id="bStart" style="left:14.7%;top:70.3%;width:70.5%;height:9.5%" aria-label="손전등 켜고 출발"></button>
+    <button class="hs" data-m="help" style="left:21.4%;top:84.4%;width:19.6%;height:8%" aria-label="도움말"></button>
+    <button class="hs" data-m="rec" style="left:41%;top:84.4%;width:19.8%;height:8%" aria-label="탈출 기록"></button>
+    <button class="hs" data-m="set" style="left:60.8%;top:84.4%;width:18%;height:8%" aria-label="설정"></button>
+    <button class="chip" data-m="shop" style="left:3%;top:2%">🛒 상점</button>
+    <button class="chip" data-m="don" style="right:3%;top:2%">💛 응원하기</button>
+    <p class="best" id="best"></p>
   </div>
-  <button class="btn" id="bStart">손전등 켜고 출발 ▶</button>
-  <p class="small" id="best"></p>
-  <p class="small">이동: 화면 왼쪽을 끌기 / 방향키·WASD · 달리기: 버튼 / Shift</p>
-  <p class="small">실존 단지 이름만 빌린 <b>가상의 공포 게임</b>이에요. 배치는 게임용으로 단순화했고 실제 단지·주민과는 관계없어요.</p>
-  <p class="small"><a href="/">← aptgame.kr 다른 부동산 게임</a></p>
-</div></div>
-
+</div>
+<div class="scr" id="sPop" style="z-index:12"><div class="box pop"><div id="popB"></div><button class="btn g" id="popX">닫기</button></div></div>
 <div class="scr" id="sEnd"><div class="box" id="endBox"></div></div>
 <div class="scr" id="sMap" style="padding:10px"><div class="box" style="max-width:560px"><canvas id="mapc" style="position:static;width:100%;height:auto;border-radius:12px"></canvas><button class="btn g" id="bMapClose" style="margin-top:12px">닫기</button></div></div>
 
 <script>
 'use strict';
+const RULES_HTML = '🚪 <b>경로당·휘트니스·게스트하우스·어린이집·작은도서관·주민공동시설·스카이라운지</b> 안으로 들어가 <b>방탈출 미션</b>을 풀고 <b>탈출 물품 7개</b>를 모아 <b>둔촌동역 게이트</b>(아래 가운데)로 탈출!<br>🧩 금고 비밀번호·순서 스위치·락커 찾기·책 수집… 시설마다 미션이 달라요<br>🗺️ 오른쪽 위 미니맵: 가 본 곳만 밝아져요<br>    ☀️ <b>낮</b>엔 좀비가 느려요 · 🌙 <b>밤</b>엔 좀비가 <b>2배</b> 빨라지고 유령이 나와요<br>    🧟 <b>떳다방 좀비</b> "프리미엄 3억!" · <b>영끌 좀비</b> 보면 폭주 · <b>임장 좀비</b> 3마리씩 몰려다녀요<br>    👻 <b>무주택자 유령</b>: 벽을 뚫고 와요. <b>손전등을 비추면 멈춰요</b><br>    🚪 아파트 <b>현관</b>·🗑️ <b>분리수거장</b>에서 <b>숨기</b>! (숨 참기 게이지만큼)<br>    🔋배터리 🥤박카스 👟러닝화 📄등기부등본(유령 퇴치) 🔦서치라이트 🍗치킨(좀비 유인)';
 // ===== 기본 설정 =====
 // 포켓몬식 3/4 시점: 칸 단위 이동 + 건물·나무·캐릭터를 세워서 그리고 아래쪽에 있는 것을 나중에 그림(깊이 정렬)
 const T = 32; let W = 96, H = 64;               // 타일 크기(px), 맵 크기(타일)
@@ -467,6 +476,7 @@ function newGame() {
   for (let i = 0; i < 2; i++) { const lead = addZombie(14, 'ij'); for (let j = 0; j < 2; j++) { const f = addZombie(0, 'ij'); Object.assign(f, mkWalker(lead.tx, lead.ty, 'down')); f.lead = lead; } }
   for (let i = 0; i < 3; i++) addGhost();
   t0 = performance.now(); state = 'play'; stat('start');
+  applyBoost();
   say('☀️ 단지 시설 7곳에 숨은 <b>탈출 물품</b>을 모으세요! 화살표가 가까운 시설을 알려줘요', 4200);
 }
 function addZombie(minD, t) { const p = freeTile(null, minD); const z = Object.assign(mkWalker(p.x, p.y, ['up', 'down', 'left', 'right'][ri(0, 3)]), { st: 'wander', lose: 0, sp: rnd(1.6, 2.0), hue: ri(0, 2), t: t || ['ttd', 'yg', 'ttd'][ri(0, 2)] }); Z.push(z); return z; }
@@ -500,7 +510,7 @@ function inputDir() {
 
 // ===== 소리 (간단한 합성음) =====
 let AC = null;
-function beep(f, d, type, vol) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.value = vol || .08; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
+function beep(f, d, type, vol) { if (!store.get('snd', 1)) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.value = vol || .08; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
 let beatT = 0;
 
 // ===== 길찾기 =====
@@ -633,7 +643,7 @@ function update(dt) {
     if (d < .6 && !P.hidden && !P.fx.deed) { hit('👻 무주택자 유령이 몸을 통과했어요! 오싹…', null); const a = rnd(0, 6.28); g.x = clamp(P.x + Math.cos(a) * 18, 2, W - 2); g.y = clamp(P.y + Math.sin(a) * 18, 2, H - 2); }
   }
   spawnT += dt; if (spawnT > 45) { spawnT = 0; if (!INDOOR) { addZombie(14); addZombie(14); if (GH.length < 6) addGhost(); } }
-  beatT -= dt; if (nearest < 7 && beatT <= 0 && !P.hidden) { beep(60, .12, 'sine', .18); setTimeout(() => beep(55, .1, 'sine', .12), 140); beatT = .35 + nearest * .12; if (navigator.vibrate && nearest < 3) navigator.vibrate(30); }
+  beatT -= dt; if (nearest < 7 && beatT <= 0 && !P.hidden) { beep(60, .12, 'sine', .18); setTimeout(() => beep(55, .1, 'sine', .12), 140); beatT = .35 + nearest * .12; if (navigator.vibrate && store.get('vib', 1) && nearest < 3) navigator.vibrate(30); }
   shake = Math.max(0, shake - dt * 3);
   // 숨기 버튼
   const hb = $('#hide'), hs = P.hidden || (P.prog >= 1 && hideSpot());
@@ -641,7 +651,7 @@ function update(dt) {
   if (hs) hb.innerHTML = P.hidden ? `나가기<small>숨 ${Math.ceil(P.hideG)}%</small>` : (hs.k === 'door' ? '🚪 현관에<br>숨기' : '🗑️ 숨기');
 }
 function hit(text, z) {
-  if (P.inv > 0) return; P.hp--; P.inv = 1.6; shake = 1; beep(90, .4, 'sawtooth', .12); if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+  if (P.inv > 0) return; P.hp--; P.inv = 1.6; shake = 1; beep(90, .4, 'sawtooth', .12); if (navigator.vibrate && store.get('vib', 1)) navigator.vibrate([80, 40, 120]);
   if (z) { z.st = 'wander'; z.lose = 0; const back = { up: 'down', down: 'up', left: 'right', right: 'left' }[z.dir]; z.dir = back; z.blocked = true; }
   if (P.hp <= 0) return lose(text); say(text + ` 남은 ❤️ ${P.hp}`, 1800);
 }
@@ -836,7 +846,7 @@ let pauseAt = 0; function t0Pause() { if (pauseAt) { t0 += performance.now() - p
 
 // ===== 끝 =====
 function win() {
-  state = 'end'; const sec = now, best = store.get('best', 0); const nb = !best || sec < best; if (nb) store.set('best', sec);
+  store.set('wins', store.get('wins', 0) + 1); state = 'end'; const sec = now, best = store.get('best', 0); const nb = !best || sec < best; if (nb) store.set('best', sec);
   const grade = sec < 150 ? ['S', '전설의 탈출러'] : sec < 240 ? ['A', '둔촌 스피드러너'] : sec < 360 ? ['B', '침착한 생존자'] : ['C', '겨우 살아남은 입주민'];
   stat('win', 'g' + grade[0].toLowerCase()); beep(523, .2); setTimeout(() => beep(659, .2), 160); setTimeout(() => beep(784, .4), 320);
   end(`<div class="kick">ESCAPED</div><h2>🚇 둔촌동역 탈출 성공!</h2><p>새벽 첫차가 들어오는 소리. 뒤를 돌아보니 단지의 불이 하나둘 다시 켜지고 있었다.</p>
@@ -869,6 +879,34 @@ function rewardAd(cb) {
   if (window.adBreak && window.ADS_ON) { let g = false; adBreak({ type: 'reward', name: 'revive', beforeReward: s => s(), adViewed: () => { g = true; }, adDismissed: () => say('광고를 끝까지 봐야 부활할 수 있어요', 2000), adBreakDone: () => { if (g) cb(); } }); return; }
   cb();
 }
+
+// ===== 첫 화면 메뉴: 도움말·기록·설정·상점·응원 =====
+const SUPPORT_LINK = ''; // 카카오페이 송금 링크를 받으면 여기에 넣으면 '응원하기'가 켜져요
+const SHOP = [
+  { id: 'lamp', ic: '🔦', n: '서치라이트 들고 시작', d: '시작부터 30초 동안 손전등이 넓고 멀리 비춰요' },
+  { id: 'hp', ic: '❤️', n: '체력 +1로 시작', d: '하트 4개로 시작해요 (이번 판만)' },
+  { id: 'map', ic: '🗺️', n: '단지 배치도 미리 보기', d: '시작할 때 단지 미니맵이 전부 밝혀져 있어요' },
+  { id: 'shoe', ic: '👟', n: '러닝화 신고 시작', d: '시작부터 20초 동안 빨라요' },
+];
+let BOOST = {};
+function pop(h) { $('#popB').innerHTML = h; $('#sPop').classList.add('on'); }
+$('#popX').onclick = () => $('#sPop').classList.remove('on');
+function sndOn() { return store.get('snd', 1); }
+function openTitleMenu(m) {
+  if (m === 'help') pop('<h2>📖 도움말</h2><div class="rules">' + RULES_HTML + '</div><p class="small">이동: 화면 왼쪽을 끌기 / 방향키·WASD · 달리기: 버튼 / Shift · 숨기: E·Space · 지도: M</p><p class="small">실존 단지 이름만 빌린 <b>가상의 공포 게임</b>이에요. 배치는 게임용으로 단순화했고 실제 단지·주민과는 관계없어요.</p>');
+  if (m === 'rec') { const b = store.get('best', 0), w = store.get('wins', 0), pl = store.get('plays', 0); pop(`<h2>👑 탈출 기록</h2><div class="stat"><div><b>${b ? fmt(b) : '-'}</b><small>최고 기록</small></div><div><b>${w}</b><small>탈출 성공</small></div><div><b>${pl}</b><small>도전 횟수</small></div></div><p class="small" style="text-align:center">기록은 이 기기에만 저장돼요</p>`); }
+  if (m === 'set') { pop(`<h2>⚙️ 설정</h2><div class="tog"><span>🔊 소리</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tSnd">${sndOn() ? '켜짐' : '꺼짐'}</button></div><div class="tog"><span>📳 진동</span><button class="btn g" style="width:auto;margin:0;padding:8px 14px" id="tVib">${store.get('vib', 1) ? '켜짐' : '꺼짐'}</button></div><button class="btn g" id="tReset">기록 초기화</button><p class="small"><a href="/">← aptgame.kr 다른 부동산 게임</a></p>`);
+    $('#tSnd').onclick = () => { store.set('snd', sndOn() ? 0 : 1); openTitleMenu('set'); }; $('#tVib').onclick = () => { store.set('vib', store.get('vib', 1) ? 0 : 1); openTitleMenu('set'); };
+    $('#tReset').onclick = e => { if (e.target.dataset.ok) { store.set('best', 0); store.set('wins', 0); store.set('plays', 0); showBest(); openTitleMenu('set'); } else { e.target.dataset.ok = 1; e.target.textContent = '정말요? 한 번 더 누르면 지워져요'; } }; }
+  if (m === 'shop') { pop('<h2>🛒 출발 전 준비물</h2><p class="small" style="text-align:center">광고 1편을 보면 이번 판에 바로 적용돼요</p>' + SHOP.map(it => `<div class="shopI"><span class="ic">${it.ic}</span><div><b>${it.n}</b><small>${it.d}</small></div><button data-id="${it.id}" ${BOOST[it.id] ? 'disabled' : ''}>${BOOST[it.id] ? '준비됨 ✓' : '🎬 광고 보고 받기'}</button></div>`).join(''));
+    document.querySelectorAll('.shopI button').forEach(b => b.onclick = () => rewardAd(() => { BOOST[b.dataset.id] = 1; stat('shop', b.dataset.id); openTitleMenu('shop'); })); }
+  if (m === 'don') pop(SUPPORT_LINK ? `<h2>💛 만든 사람 응원하기</h2><p>재미있게 즐기셨다면 커피 한 잔 값으로 응원해 주세요. 새 시설·새 미션을 만드는 데 쓰여요.</p><a class="btn y" style="text-align:center;text-decoration:none" href="${SUPPORT_LINK}" target="_blank" rel="noopener">카카오페이로 응원하기</a><p class="small">응원은 자율이에요. 게임 내용과는 관계없어요.</p>`
+    : '<h2>💛 만든 사람 응원하기</h2><p>응원하기는 곧 열려요! 지금은 친구에게 게임을 공유해 주시는 게 가장 큰 응원이에요 🙏</p><button class="btn y" id="dShare">💬 친구에게 공유하기</button>');
+  if (m === 'don' && $('#dShare')) $('#dShare').onclick = () => share('🧟 올림픽파크포레온에서 탈출할 수 있을까? 정전된 단지 탈출 게임');
+}
+document.querySelectorAll('#sTitle [data-m]').forEach(b => b.onclick = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} openTitleMenu(b.dataset.m); });
+function applyBoost() { if (BOOST.lamp) { P.fx.lamp = 30; P.bat = 100; } if (BOOST.hp) P.hp = 4; if (BOOST.shoe) P.fx.shoe = 20; if (BOOST.map) { const v = VIS.out = new Uint8Array(W * H).fill(1); } if (Object.keys(BOOST).length) say('🎒 준비물 적용! ' + Object.keys(BOOST).map(k => SHOP.find(s => s.id === k).ic).join(' '), 2200); BOOST = {}; store.set('plays', store.get('plays', 0) + 1); }
+
 function showBest() { const b = store.get('best', 0); $('#best').textContent = b ? `🏅 내 최고 탈출 기록 ${fmt(b)}` : ''; }
 showBest();
 
