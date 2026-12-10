@@ -26,11 +26,12 @@ body{margin:0;background-color:#2b2440;font-family:'Noto Sans KR','Apple SD Goth
 .hero-m img{width:100%;height:auto;display:block}
 .hero-m .mc{display:block;margin:6px 10px 12px;border-radius:18px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .hero-m .mc:active{transform:scale(.98)}
-.mrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 8px 10px}.mrow2 .mc{margin:0;position:relative}.mrow2 .mc span{position:absolute;right:6px;top:6px;background:linear-gradient(#ffd95a,#f2b632);color:#3a2300;font-weight:900;font-size:13px;border-radius:14px;padding:4px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mrow2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:4px 6px 10px}.mrow2 .mc{margin:0;position:relative}.mrow2 .mc span{position:absolute;right:6px;top:6px;background:linear-gradient(#ffd95a,#f2b632);color:#3a2300;font-weight:900;font-size:13px;border-radius:14px;padding:4px 12px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+@media(max-width:700px){.mrow2 .mc span{font-size:10.5px;padding:3px 7px;right:4px;top:4px;border-radius:10px}.mrow2 .mc{border-radius:12px}}
 .intro{margin-top:22px}
 .intro,.adbox,footer{margin-left:16px;margin-right:16px}
-@media(max-width:700px){.heroband{display:none}}
-@media(max-width:700px){.hero-d{display:none}.hero-m{display:block}}
+
+.heroband{display:none}.hero-m{display:block;max-width:1000px;margin:0 auto}
 .top{text-align:center;margin:10px 0 18px}
 .top .dom{display:inline-block;background:#1f2547;color:#fff;font-weight:900;font-size:13px;letter-spacing:.5px;padding:4px 12px;border-radius:20px}
 .top h1{margin:10px 0 4px;font-size:30px;line-height:1.25;letter-spacing:-1px;color:#1f2547}
@@ -80,7 +81,8 @@ footer a{color:#8a7f6a}
   <div class="hero-m">
     <img class="mt" src="/assets/landing4_top.jpg" alt="aptgame.kr 대한민국 부동산 게임즈">
     <div class="mrow2"><a class="mc" href="/seoul/"><img src="/assets/landing3_sa.jpg" alt="나의 첫 번째 서울 아파트 구하기 — 게임 시작하기"><span>▶ 시작</span></a>
-    <a class="mc" href="/johapjang/"><img src="/assets/landing3_jh.jpg" alt="재건축 조합장 키우기 — 게임 시작하기"><span>▶ 시작</span></a></div>
+    <a class="mc" href="/johapjang/"><img src="/assets/landing3_jh.jpg" alt="재건축 조합장 키우기 — 게임 시작하기"><span>▶ 시작</span></a>
+    <a class="mc" href="/foreon/"><img src="/assets/landing3_fo.jpg" alt="올림픽파크포레온에서 탈출하기 — 게임 시작하기"><span>▶ 시작</span></a></div>
   </div>
 
   <a class="newgame" href="/foreon/" style="background:linear-gradient(135deg,#1a0d14,#3a0f1c);color:#fff"><span class="ng-b" style="background:#f04452">NEW</span><span class="ng-i">🧟</span><span class="ng-t"><b>올림픽파크포레온에서 탈출하기</b><small style="color:#ffb3ba">좀비·유령을 피해 둔촌동역까지 · 공포 탈출</small></span><span class="ng-go">도전 ›</span></a>
