@@ -414,7 +414,7 @@ function paintWalk(g, w, h, Mx, col) {
   g.save();
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!wk(x, y)) continue; const X = x * T, Y = y * T;
     g.fillStyle = col; g.fillRect(X, Y, T, T);
-    g.fillStyle = 'rgba(255,240,190,.35)';
+    g.fillStyle = 'rgba(255,240,190,0)';
     if (!wk(x, y - 1)) g.fillRect(X, Y, T, 2); if (!wk(x, y + 1)) g.fillRect(X, Y + T - 2, T, 2); if (!wk(x - 1, y)) g.fillRect(X, Y, 2, T); if (!wk(x + 1, y)) g.fillRect(X + T - 2, Y, 2, T); }
   g.restore();
 }
@@ -827,7 +827,7 @@ function draw() {
   const nearT = Z.filter(zz => zz.lineT).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 2);
   for (const zz of nearT) { if (!zz.lineT) continue; const zx = zz.x * T, zy = zz.y * T; if (zx < L || zx > R || zy < U || zy > D || Math.hypot(zz.x - P.x, zz.y - P.y) > 9) continue; bubble(zx, zy - 30, zz.line, '#fff'); }
   // 길 안내: 목표까지 빛나는 발자국 (어둠 위)
-  if (state === 'play' && ROUTE.length) { const n = Math.min(ROUTE.length, 40); for (let k = 0; k < n; k += 1) { const i = ROUTE[k], x = (i % W + .5) * T, y = ((i / W | 0) + .5) * T; const ph = (now * 6 - k * .5) % 6; const a = .35 + .45 * Math.max(0, 1 - Math.abs(ph - 3) / 3); ctx.fillStyle = `rgba(255,224,90,${a * (1 - k / n * .6)})`; ctx.beginPath(); ctx.arc(x, y, k % 2 ? 2.6 : 3.6, 0, 7); ctx.fill(); } }
+  if (state === 'play' && ROUTE.length) { const n = Math.min(ROUTE.length, 40); for (let k = 0; k < n; k += 1) { const i = ROUTE[k], x = (i % W + .5) * T, y = ((i / W | 0) + .5) * T; const ph = (now * 6 - k * .5) % 6; const a = .35 + .45 * Math.max(0, 1 - Math.abs(ph - 3) / 3); ctx.fillStyle = `rgba(255,224,90,${a * (1 - k / n * .6)})`; ctx.beginPath(); ctx.arc(x, y, k % 2 ? 3.4 : 5, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(80,50,0,${a * .7})`; ctx.lineWidth = 1; ctx.stroke(); } }
   // 숨는 곳 표시 (가까울 때)
   if (!P.hidden) for (const h of HIDES) { if (Math.abs(h.x - P.tx) > 4 || Math.abs(h.y - P.ty) > 4) continue; const hx = h.x * T + T / 2, hy = h.y * T + T / 2; ctx.globalAlpha = .55 + .35 * Math.sin(now * 5); ctx.fillStyle = '#5de0a0'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(h.k === 'door' ? '🚪숨기' : '숨기', hx, hy + (h.k === 'door' ? -2 : -20)); ctx.globalAlpha = 1; }
   if (P.hidden) { ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#5de0a0'; ctx.fillText('숨는 중…', P.x * T, P.y * T - 22); }
