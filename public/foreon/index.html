@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>올림픽파크포레온에서 탈출하기 — 좀비·유령 단지 탈출 게임 | aptgame.kr</title>
-<meta name="description" content="정전된 한밤의 초대형 단지. 좀비 주민과 공사중단 원혼을 피해 퓨즈 3개를 모아 둔촌동역 게이트로 탈출하세요. 손전등 하나로 버티는 모바일 공포 탈출 게임.">
+<meta name="description" content="정전된 한밤의 초대형 단지. 좀비와 무주택자 유령을 피해 단지 시설 7곳에서 탈출 물품을 모아 둔촌동역 게이트로 탈출하세요. 손전등 하나로 버티는 모바일 공포 탈출 게임.">
 <meta property="og:title" content="올림픽파크포레온에서 탈출하기 🧟👻">
 <meta property="og:description" content="1만 2천 세대 단지가 정전됐다. 손전등 하나로 둔촌동역까지 탈출할 수 있을까?">
 <meta property="og:image" content="https://aptgame.kr/assets/og_foreon.jpg?v=2">
@@ -52,7 +52,7 @@ a{color:#9ec5ff}
 <div id="hud" style="display:none">
   <div class="pill" id="hp">❤️❤️❤️</div>
   <div class="pill bars"><div style="display:flex;justify-content:space-between;font-size:11px"><span>🔦</span><span>🏃</span></div><div class="bar"><i id="bat" style="background:#ffd84d;width:100%"></i></div><div class="bar"><i id="sta" style="background:#4dd2ff;width:100%"></i></div></div>
-  <div class="pill" id="fz">⚡ 0/3</div>
+  <div class="pill" id="fz">🎒 0/7</div>
   <div class="pill" id="fx" style="display:none"></div>
   <div class="sp"></div>
   <div class="pill" id="tm">00:00</div>
@@ -66,9 +66,9 @@ a{color:#9ec5ff}
 <div class="scr on" id="sTitle"><div class="box">
   <div class="kick">정전된 단지 · 해가 지기 전에</div>
   <h1>🧟 올림픽파크포레온에서<br>탈출하기 👻</h1>
-  <p>입주 첫날, 단지 전체가 정전되고 정체불명의 좀비가 나타났다.<br>관리사무소 방송이 끊기기 직전 마지막 한마디.<br><b>"둔촌동역 게이트는 퓨즈 3개를 끼워야 열립니다…"</b></p>
+  <p>입주 첫날, 단지 전체가 정전되고 정체불명의 좀비가 나타났다.<br>관리사무소 방송이 끊기기 직전 마지막 한마디.<br><b>"둔촌동역 게이트를 열려면… 단지 시설 7곳에 남겨둔 탈출 물품이 전부 필요합니다…"</b></p>
   <div class="rules">
-    ⚡ 100·300·400단지에 숨은 <b>퓨즈 3개</b>를 모아 <b>둔촌동역 게이트</b>(왼쪽 아래)로 탈출!<br>
+    🚪 <b>경로당·휘트니스·게스트하우스·어린이집·작은도서관·주민공동시설·스카이라운지</b> 안으로 들어가 <b>탈출 물품 7개</b>를 모아 <b>둔촌동역 게이트</b>(아래 가운데)로 탈출!<br>
     ☀️ <b>낮</b>엔 좀비가 느려요 · 🌙 <b>밤</b>엔 좀비가 <b>2배</b> 빨라지고 유령이 나와요<br>
     🧟 <b>떳다방 좀비</b> "프리미엄 3억!" · <b>영끌 좀비</b> 보면 폭주 · <b>임장 좀비</b> 3마리씩 몰려다녀요<br>
     👻 <b>무주택자 유령</b>: 벽을 뚫고 와요. <b>손전등을 비추면 멈춰요</b><br>
@@ -89,7 +89,7 @@ a{color:#9ec5ff}
 'use strict';
 // ===== 기본 설정 =====
 // 포켓몬식 3/4 시점: 칸 단위 이동 + 건물·나무·캐릭터를 세워서 그리고 아래쪽에 있는 것을 나중에 그림(깊이 정렬)
-const T = 32, W = 96, H = 64;               // 타일 크기(px), 맵 크기(타일)
+const T = 32; let W = 96, H = 64;               // 타일 크기(px), 맵 크기(타일)
 const G = 0, GR = 1, B = 2, F = 3, TR = 4, GATE = 5, DECOY = 6, PATH = 7;
 const SOLID = new Set([B, F, TR, GATE, DECOY]);
 const $ = s => document.querySelector(s);
@@ -127,6 +127,92 @@ const DECO = [];
   for (const [x, y] of [[36.5, 12], [60.5, 40], [24, 44], [70, 15], [41, 52], [83, 47]]) add('ob_bench', x, y, 20);
 })();
 function spr(n, x, y, h, alpha) { const i = FI[n]; if (!okI(i)) return false; const w = h * i.naturalWidth / i.naturalHeight; const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; if (alpha != null) ctx.globalAlpha = alpha; ctx.drawImage(i, x - w / 2, y - h, w, h); ctx.imageSmoothingEnabled = sm; return true; }
+// ===== 시설 (맵 안의 맵) — 실제 배치도 위치를 일러스트 맵 비율로 옮김 =====
+const FAC = [
+  { id: 'senior', n: '경로당', ic: '👴', item: { nm: '관리실 마스터키', ic: '🔑' }, rx: 740, ry: 690, zn: 4 },
+  { id: 'fit', n: '휘트니스', ic: '🏋️', item: { nm: '퓨즈 A', ic: '⚡', fuse: 1 }, rx: 665, ry: 330, zn: 4 },
+  { id: 'guest', n: '게스트하우스', ic: '🛏️', item: { nm: '입주민 카드키', ic: '🪪' }, rx: 910, ry: 325, zn: 5 },
+  { id: 'kids', n: '어린이집', ic: '🧸', item: { nm: '비상 무전기', ic: '📻' }, rx: 165, ry: 405, zn: 3 },
+  { id: 'lib', n: '작은도서관', ic: '📚', item: { nm: '비상 탈출 도면', ic: '🗺️' }, rx: 1125, ry: 720, zn: 4 },
+  { id: 'comm', n: '주민공동시설', ic: '🏢', item: { nm: '퓨즈 B', ic: '⚡', fuse: 1 }, rx: 125, ry: 700, zn: 5 },
+  { id: 'sky', n: '스카이라운지', ic: '🌃', item: { nm: '퓨즈 C', ic: '⚡', fuse: 1 }, rx: 1120, ry: 860, zn: 7 },
+];
+const NEED = FAC.length;
+let INDOOR = null, OUT = null, lastTile = '', pendingAlarm = false, doorCD = 0;
+function placeFacilities() {
+  const used = new Set();
+  for (const f of FAC) {
+    const gx = Math.round(3 + (f.rx - 120) * 90 / 1160), gy = Math.round(1 + f.ry * 61 / 960); let best = null, bd = 1e9;
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const c = FMAP[y][x]; if (c !== 'g' && c !== '.') continue; if (used.has(x + ',' + y) || Math.abs(x - START.x) + Math.abs(y - START.y) < 6) continue;
+      const d = Math.hypot(x - gx, y - gy) + (c === '.' ? 1.5 : 0) - (FMAP[y - 1][x] === '#' ? 1 : 0); if (d < bd) { bd = d; best = [x, y]; } }
+    f.ex = best[0]; f.ey = best[1]; f.done = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) used.add((f.ex + dx) + ',' + (f.ey + dy));
+  }
+}
+// 실내 맵: 34×22, 시설마다 바닥·가구·배치가 다름
+const IW = 34, IH = 22;
+const ITHEME = {
+  senior: { floor: ['#b98a5a', '#ad7f50'], wall: '#6b4a2e', furn: '#7a5532', top: '#9c7046' },
+  fit: { floor: ['#2f3238', '#2a2d33'], wall: '#1d2026', furn: '#4a4f5a', top: '#6b7280' },
+  guest: { floor: ['#d9c7a8', '#cfbd9d'], wall: '#8a7458', furn: '#f1efe8', top: '#a9c6e8' },
+  kids: { floor: ['#ffd66b', '#7fd3a5', '#ff9fb4', '#8fc8ff'], wall: '#e07a5f', furn: '#ffb347', top: '#ffe3a3' },
+  lib: { floor: ['#8d6b4d', '#836246'], wall: '#4a3423', furn: '#5c3b22', top: '#a3683a' },
+  comm: { floor: ['#a9b1bc', '#a1a9b4'], wall: '#555c66', furn: '#3c6e9e', top: '#5d8fc2' },
+  sky: { floor: ['#2b2540', '#262038'], wall: '#14111f', furn: '#6b4fa3', top: '#9b7fd9' },
+};
+function buildInterior(f) {
+  const w = IW, h = IH, m = new Uint8Array(w * h).fill(GR), furn = [];
+  const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) m[y * w + x] = v; };
+  const box = (x, y, bw, bh, lab, col) => { for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) set(x + i, y + j, B); furn.push({ x, y, w: bw, h: bh, lab, col }); };
+  const wall = (x0, y0, x1, y1, gaps) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!(gaps || []).some(g => (x0 === x1 ? Math.abs(y - g) <= 1 : Math.abs(x - g) <= 1))) set(x, y, F); };
+  for (let x = 0; x < w; x++) { set(x, 0, F); set(x, 1, F); set(x, h - 1, F); } for (let y = 0; y < h; y++) { set(0, y, F); set(w - 1, y, F); }
+  const id = f.id;
+  if (id === 'senior') { for (const x of [4, 10, 16, 22, 27]) for (const y of [5, 10, 15]) if (!(x === 16 && y === 15)) box(x, y, 3, 2, '⚫', '#e6c98f'); box(12, 2, 10, 1, '📺', '#222'); box(2, 7, 1, 8, '', '#8a6b4a'); }
+  if (id === 'fit') { for (let x = 3; x <= 29; x += 4) box(x, 3, 2, 3, '🏃', '#3a3f4a'); for (const x of [4, 14, 24]) box(x, 9, 6, 1, '🏋️', '#555'); for (const x of [3, 11, 19, 26]) box(x, 13, 4, 2, '💪', '#2c4f7c'); box(8, 17, 2, 2, '', '#555'); box(24, 17, 2, 2, '', '#555'); }
+  if (id === 'guest') { wall(1, 8, w - 2, 8, [6, 17, 28]); wall(1, 14, w - 2, 14, [10, 23]); wall(11, 2, 11, 7); wall(22, 2, 22, 7); wall(16, 9, 16, 13); wall(9, 15, 9, 20); wall(25, 15, 25, 20);
+    for (const [x, y] of [[3, 3], [14, 3], [25, 3], [5, 10], [21, 10], [3, 16], [14, 16], [28, 16]]) box(x, y, 2, 3, '🛏️', '#f4f1ea'); }
+  if (id === 'kids') { for (const [x, y] of [[5, 5], [12, 5], [20, 5], [27, 5], [8, 11], [16, 11], [24, 11]]) box(x, y, 2, 2, '🧸', '#ffb347'); box(3, 15, 4, 3, '🛝', '#ff6b6b'); box(26, 15, 5, 2, '🧩', '#6bc5ff'); box(13, 16, 6, 1, '🎨', '#c39bff'); }
+  if (id === 'lib') { for (let x = 4; x <= 29; x += 4) { box(x, 3, 1, 6, '', '#5c3b22'); box(x, 11, 1, 6, '', '#5c3b22'); } box(14, 18, 6, 1, '📖', '#a3683a'); }
+  if (id === 'comm') { box(3, 2, 28, 2, '🎤', '#7a3a3a'); for (const y of [6, 8, 10]) { box(4, y, 11, 1, '', '#3c6e9e'); box(19, y, 11, 1, '', '#3c6e9e'); } for (const x of [5, 14, 23]) box(x, 14, 4, 2, '🏓', '#2e8b57'); box(1, 18, 2, 3, '', '#777'); }
+  if (id === 'sky') { box(26, 3, 2, 12, '🍸', '#3a2a5a'); for (const [x, y] of [[4, 5], [12, 5], [19, 5], [6, 11], [14, 11], [20, 15], [5, 16]]) box(x, y, 3, 2, '🛋️', '#6b4fa3'); box(12, 16, 2, 2, '🌙', '#2a2a4a'); }
+  const ex = 17, ey = h - 2; set(ex, h - 1, GATE); for (let dx = -1; dx <= 1; dx++) set(ex + dx, ey, GR);
+  // 바닥 그리기
+  const th = ITHEME[id], c = document.createElement('canvas'); c.width = w * T; c.height = h * T; const g = c.getContext('2d');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x * T, Y = y * T;
+    g.fillStyle = id === 'kids' ? th.floor[(x + y) % 4] : th.floor[(x + y) % 2]; g.fillRect(X, Y, T, T);
+    if (id === 'lib' || id === 'senior') { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(X, Y + T - 2, T, 2); }
+    if (id === 'fit') { g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(X + 2, Y + 2, T - 4, T - 4); } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] === F) { const X = x * T, Y = y * T; g.fillStyle = th.wall; g.fillRect(X, Y, T, T); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(X, Y, T, 4); if (m[(y + 1) * w + x] !== F && y + 1 < h) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X, Y + T - 8, T, 8); } }
+  if (id === 'sky') for (let x = 1; x < w - 1; x++) { g.fillStyle = '#0d1a33'; g.fillRect(x * T, 4, T, T * 1.6); g.fillStyle = Math.random() < .5 ? '#ffd86b' : '#6b8bd9'; for (let k = 0; k < 3; k++) g.fillRect(x * T + Math.random() * 28, 8 + Math.random() * 36, 3, 3); }
+  for (const o of furn) { const X = o.x * T, Y = o.y * T, Wd = o.w * T, Hd = o.h * T; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(X + 4, Y + 6, Wd, Hd); g.fillStyle = o.col; g.fillRect(X, Y, Wd, Hd); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(X, Y, Wd, 5); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X, Y + Hd - 6, Wd, 6);
+    if (id === 'lib') for (let j = 0; j < o.h; j++) for (let k = 0; k < 4; k++) { g.fillStyle = ['#c0392b', '#2e86c1', '#27ae60', '#f1c40f'][(j + k) % 4]; g.fillRect(X + 4 + k * 6, Y + j * T + 6, 4, T - 12); }
+    if (o.lab) { g.font = '20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.lab, X + Wd / 2, Y + Hd / 2); } }
+  // 출구 문
+  g.fillStyle = '#3a2a1a'; g.fillRect((ex - 1) * T, (h - 1) * T, T * 3, T); g.fillStyle = '#5de0a0'; g.font = '800 14px sans-serif'; g.textAlign = 'center'; g.fillText('🚪 나가기', ex * T + T / 2, (h - 1) * T + T / 2 + 2);
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(w * T / 2 - 110, 6, 220, 28); g.fillStyle = '#fff'; g.font = '800 16px sans-serif'; g.fillText(f.ic + ' ' + f.n, w * T / 2, 21);
+  return { W: w, H: h, M: m, ground: c, start: { x: ex, y: ey - 2 }, exit: { x: ex, y: ey } };
+}
+function enterFac(f) {
+  if (f.done) { say(`${f.ic} ${f.n}의 탈출 물품은 이미 챙겼어요`, 1600); return; }
+  OUT = { M, W, H, ground, Z, GH, ITEMS, HIDES, gateTiles, sx: START.x, sy: START.y, px: P.tx, py: P.ty };
+  const I = buildInterior(f); W = I.W; H = I.H; M = I.M; ground = I.ground; gateTiles = []; HIDES = []; INDOOR = f; f.exit = I.exit;
+  START.x = I.start.x; START.y = I.start.y; calcReach(); flow = null; flowT = 0;
+  const keep = { hp: P.hp, bat: P.bat, sta: P.sta, fx: P.fx, inv: 1 }; Object.assign(P, mkWalker(I.start.x, I.start.y, 'up'), keep, { hidden: null, a: -Math.PI / 2 }); lastTile = P.tx + ',' + P.ty;
+  ITEMS = []; const far = [];
+  for (let y = 2; y < 9; y++) for (let x = 2; x < IW - 2; x++) if (!SOLID.has(M[y * W + x]) && reach[y * W + x]) far.push({ x, y });
+  const kp = far[ri(0, far.length - 1)]; ITEMS.push({ ...kp, k: 'key', nm: f.item.nm, ic: f.item.ic, fuse: f.item.fuse, fac: f });
+  for (const k of ['bat', 'drink']) ITEMS.push({ ...freeTile(null, 4), k });
+  Z = []; GH = []; for (let i = 0; i < f.zn; i++) { const z = addZombie(7); z.st = 'wander'; }
+  doorCD = 1; P.freeze = .5; shake = .3; beep(220, .3, 'triangle', .06); say(`🚪 <b>${f.ic} ${f.n}</b> 안으로 들어왔어요. 어딘가에 <b>${f.item.ic} ${f.item.nm}</b>이(가) 있어요!`, 3200); stat('enter', f.id);
+}
+function exitFac() {
+  const f = INDOOR; ({ M, W, H, ground, Z, GH, ITEMS, HIDES, gateTiles } = OUT); START.x = OUT.sx; START.y = OUT.sy; calcReach(); flow = null; flowT = 0; INDOOR = null;
+  const keep = { hp: P.hp, bat: P.bat, sta: P.sta, fx: P.fx, inv: 1.2 }; Object.assign(P, mkWalker(f.ex, f.ey, 'down'), keep, { hidden: null, a: Math.PI / 2 }); lastTile = P.tx + ',' + P.ty;
+  doorCD = 1; P.freeze = .5;
+  for (const z of Z) if (Math.hypot(z.x - P.x, z.y - P.y) < 5) { Object.assign(z, mkWalker(...Object.values(freeTile(null, 9)))); z.st = 'wander'; }
+  if (pendingAlarm) { pendingAlarm = false; for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); }
+  else say(`단지로 나왔어요. 남은 탈출 물품 ${NEED - fuses}개`, 1800);
+}
+function openGate() { const MM = INDOOR ? OUT.M : M, WW = INDOOR ? OUT.W : W, GT = INDOOR ? OUT.gateTiles : gateTiles; gateOpen = true; for (const [x, y] of GT) MM[y * WW + x] = G; if (INDOOR) pendingAlarm = true; else { for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); } }
 // ===== 맵 만들기 (예전 코드 생성 방식 — 일러스트 맵으로 대체됨) =====
 let M, BLD, TREES, zones, gateTiles, ground;
 function buildMap() {
@@ -237,13 +323,13 @@ function newGame() {
   for (const [x, y, n] of FDOORS) HIDES.push({ x, y, k: 'door', n });
   for (let i = 0; i < 16; i++) { const p = freeTile(null, 4); if (tile(p.x, p.y) === GR) { HIDES.push({ x: p.x, y: p.y, k: 'bin' }); M[p.y * W + p.x] = PATH; } }
   Z = []; GH = []; ITEMS = []; fuses = 0; gateOpen = false; revived = false; spawnT = 0;
-  for (const k of ['z1', 'z3', 'z4']) { const p = freeTile(zones[k], 14); ITEMS.push({ ...p, k: 'fuse', z: zones[k].n }); }
+  placeFacilities(); INDOOR = null; OUT = null; pendingAlarm = false; lastTile = '';
   for (const [k, n] of [['bat', 13], ['drink', 10], ['shoe', 6], ['deed', 5], ['lamp', 5], ['chicken', 6]]) for (let i = 0; i < n; i++) ITEMS.push({ ...freeTile(null, 6), k });
   for (let i = 0; i < 10; i++) addZombie(12, i % 2 ? 'ttd' : 'yg');
   for (let i = 0; i < 2; i++) { const lead = addZombie(14, 'ij'); for (let j = 0; j < 2; j++) { const f = addZombie(0, 'ij'); Object.assign(f, mkWalker(lead.tx, lead.ty, 'down')); f.lead = lead; } }
   for (let i = 0; i < 3; i++) addGhost();
   t0 = performance.now(); state = 'play'; stat('start');
-  say('☀️ 낮엔 좀비가 느려요. 밤이 오기 전에 ⚡퓨즈를 모으세요! 화살표를 따라가요', 4200);
+  say('☀️ 단지 시설 7곳에 숨은 <b>탈출 물품</b>을 모으세요! 화살표가 가까운 시설을 알려줘요', 4200);
 }
 function addZombie(minD, t) { const p = freeTile(null, minD); const z = Object.assign(mkWalker(p.x, p.y, ['up', 'down', 'left', 'right'][ri(0, 3)]), { st: 'wander', lose: 0, sp: rnd(1.6, 2.0), hue: ri(0, 2), t: t || ['ttd', 'yg', 'ttd'][ri(0, 2)] }); Z.push(z); return z; }
 function addGhost() { const a = rnd(0, 6.28); GH.push({ x: clamp(P.x + Math.cos(a) * 22, 2, W - 2), y: clamp(P.y + Math.sin(a) * 22, 2, H - 2), frozen: 0, ph: rnd(0, 6) }); }
@@ -304,6 +390,7 @@ function inLight(x, y) { if (P.bat <= 0) return false; const dx = x - P.x, dy = 
 function inLightNoWall(x, y) { if (P.bat <= 0) return false; const dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy); if (d > coneLen() + 1) return false; let da = Math.atan2(dy, dx) - P.a; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) < coneA() + .05; }
 // ===== 낮·밤 =====
 const DAY = 70, NIGHT = 55, CYC = DAY + NIGHT;
+function darkLv() { return INDOOR ? Math.max(.82, nightLv()) : nightLv(); }
 function nightLv() { const t = now % CYC; if (t < DAY - 8) return t < 4 && now > CYC ? 1 - t / 4 : 0; if (t < DAY) return (t - (DAY - 8)) / 8; return 1; }
 let wasNight = false;
 // ===== 말풍선 =====
@@ -333,10 +420,10 @@ function toggleHide() {
 // ===== 업데이트 =====
 function update(dt) {
   now = (performance.now() - t0) / 1000;
-  const nl = nightLv(), night = nl > .5;
-  if (night !== wasNight) { wasNight = night; if (night) { say('🌙 밤이 됐어요! 좀비가 <b>2배</b> 빨라지고 무주택자 유령이 나와요. 숨을 곳을 찾으세요!', 3800); beep(180, .6, 'sawtooth', .07); stat('night'); } else say('☀️ 아침이 밝았어요. 좀비가 느려지고 유령이 사라졌어요', 2600); }
+  const nl = nightLv(), night = nl > .5, dk = darkLv(), seeNight = dk > .5;
+  if (!INDOOR && night !== wasNight) { wasNight = night; if (night) { say('🌙 밤이 됐어요! 좀비가 <b>2배</b> 빨라지고 무주택자 유령이 나와요. 숨을 곳을 찾으세요!', 3800); beep(180, .6, 'sawtooth', .07); stat('night'); } else say('☀️ 아침이 밝았어요. 좀비가 느려지고 유령이 사라졌어요', 2600); }
   for (const k in P.fx) P.fx[k] = Math.max(0, P.fx[k] - dt);
-  const want = inputDir();
+  const want = P.freeze > 0 ? null : inputDir();
   if (P.hidden) {
     P.hideG = Math.max(0, P.hideG - dt * 8);
     if (P.hideG <= 0) { P.hidden = null; say('😮‍💨 숨이 차서 뛰쳐나왔어요!', 1600); }
@@ -345,13 +432,15 @@ function update(dt) {
   const running = (runHeld || keys['shift']) && P.sta > 1 && !!want;
   if (!P.hidden) {
     if (want && P.prog >= 1 && !P.moving) P.dir = want;
-    stepWalker(P, (running ? 6.6 : 4.2) * (P.fx.shoe ? 1.35 : 1), dt, () => P.hidden ? null : inputDir());
+    stepWalker(P, (running ? 6.6 : 4.2) * (P.fx.shoe ? 1.35 : 1), dt, () => P.hidden || P.freeze > 0 ? null : inputDir());
   }
   let da = Math.atan2(Math.sin(ANG[P.dir] - P.a), Math.cos(ANG[P.dir] - P.a)); P.a += da * Math.min(1, dt * 14);
   P.sta = clamp(P.sta + (running && P.moving ? -26 : 14) * dt, 0, 100);
-  P.bat = clamp(P.bat - dt * 1.6 * nl, 0, 100);
+  P.bat = clamp(P.bat - dt * 1.6 * dk, 0, 100);
   P.inv = Math.max(0, P.inv - dt);
   for (const it of ITEMS) { if (it.got || Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y) > .6) continue; it.got = 1; beep(660, .12);
+    if (it.k === 'key') { fuses++; it.fac.done = 1; beep(880, .25, 'square', .06); beep(1320, .3, 'sine', .05); stat('item', it.fac.id);
+      say(fuses < NEED ? `${it.ic} <b>${it.nm}</b> 획득! (${fuses}/${NEED}) 아래 🚪 출구로 나가요` : `${it.ic} 마지막 물품 획득! <b>둔촌동역 게이트</b>가 열렸어요!`, 3500); if (fuses >= NEED) openGate(); }
     if (it.k === 'fuse') { fuses++; beep(880, .25, 'square', .06); beep(1320, .3, 'sine', .05); say(fuses < 3 ? `⚡ ${it.z} 퓨즈 획득! (${fuses}/3)` : '⚡ 퓨즈 3개 완성! <b>둔촌동역 게이트</b>가 열렸어요! 왼쪽 아래로!', 3500); stat('fuse', 'f' + fuses);
       if (fuses >= 3) { gateOpen = true; for (const [x, y] of gateTiles) M[y * W + x] = G; for (let i = 0; i < 6; i++) addZombie(10); say('🚨 게이트 경보음에 좀비들이 몰려와요! 둔촌동역까지 달려요!', 3800); } }
     if (it.k === 'bat') { P.bat = Math.min(100, P.bat + 45); say('🔋 배터리 교체! 손전등이 밝아졌어요', 1600); }
@@ -361,14 +450,18 @@ function update(dt) {
     if (it.k === 'lamp') { P.fx.lamp = 30; P.bat = Math.max(P.bat, 50); say('🔦 서치라이트! 30초 동안 손전등이 넓고 멀리 비춰요', 2000); }
     if (it.k === 'chicken') { P.fx.chicken = 12; P.bait = { x: P.x, y: P.y }; say('🍗 치킨 냄새! 12초 동안 좀비들이 치킨 쪽으로 몰려가요', 2200); }
   }
-  if (gateOpen && P.y < GATE_Y + 1.2 && P.x > GATE_X0 && P.x < GATE_X1 + 1) return win();
+  doorCD = Math.max(0, doorCD - dt); P.freeze = Math.max(0, (P.freeze || 0) - dt);
+  const tk = P.tx + ',' + P.ty; if (tk !== lastTile && doorCD <= 0) { lastTile = tk;
+    if (INDOOR) { if (P.tx === INDOOR.exit.x && P.ty === INDOOR.exit.y) return exitFac(); }
+    else for (const f of FAC) if (P.tx === f.ex && P.ty === f.ey) return enterFac(f); }
+  if (!INDOOR && gateOpen && P.y < GATE_Y + 1.2 && P.x > GATE_X0 && P.x < GATE_X1 + 1) return win();
   flowT -= dt; if (flowT <= 0) { calcFlow(); flowT = .3; }
   let nearest = 99;
   const zMul = 1 + nl;                                   // 낮 1배 · 밤 2배
   for (const z of Z) {
     const dx = P.x - z.x, dy = P.y - z.y, d = Math.hypot(dx, dy); nearest = Math.min(nearest, d);
     let sees = false;
-    if (!P.hidden && !P.fx.chicken) sees = night ? d < 8 && (inLight(z.x, z.y) || d < 3.2 || (los(z.x, z.y, P.x, P.y) && Math.random() < dt * 2)) : d < 6 && los(z.x, z.y, P.x, P.y);
+    if (!P.hidden && !P.fx.chicken) sees = seeNight ? d < 8 && (inLight(z.x, z.y) || d < 3.2 || (los(z.x, z.y, P.x, P.y) && Math.random() < dt * 2)) : d < 6 && los(z.x, z.y, P.x, P.y);
     if (sees) { if (z.st !== 'chase') { z.st = 'chase'; beep(110, .35, 'sawtooth', .05); if (z.t === 'yg') z.burst = 2; z.line = z.t === 'ttd' ? '손님~ 잠깐만요!' : z.t === 'yg' ? '대출 승인!!' : '저기 사람이다!'; z.lineT = 1.8; } z.lose = 4; }
     else if (z.st === 'chase') { z.lose -= dt * (P.hidden ? 4 : 1); if (z.lose <= 0 || d > 16) z.st = 'wander'; }
     z.burst = Math.max(0, (z.burst || 0) - dt);
@@ -400,7 +493,7 @@ function update(dt) {
     nearest = Math.min(nearest, d + 1);
     if (d < .6 && !P.hidden && !P.fx.deed) { hit('👻 무주택자 유령이 몸을 통과했어요! 오싹…', null); const a = rnd(0, 6.28); g.x = clamp(P.x + Math.cos(a) * 18, 2, W - 2); g.y = clamp(P.y + Math.sin(a) * 18, 2, H - 2); }
   }
-  spawnT += dt; if (spawnT > 45) { spawnT = 0; addZombie(14); addZombie(14); if (GH.length < 6) addGhost(); }
+  spawnT += dt; if (spawnT > 45) { spawnT = 0; if (!INDOOR) { addZombie(14); addZombie(14); if (GH.length < 6) addGhost(); } }
   beatT -= dt; if (nearest < 7 && beatT <= 0 && !P.hidden) { beep(60, .12, 'sine', .18); setTimeout(() => beep(55, .1, 'sine', .12), 140); beatT = .35 + nearest * .12; if (navigator.vibrate && nearest < 3) navigator.vibrate(30); }
   shake = Math.max(0, shake - dt * 3);
   // 숨기 버튼
@@ -495,6 +588,7 @@ function drawTree(t, x, y) {
 function drawItem(it, x, y) {
   const b = Math.sin(now * 4 + it.x) * 2; drawShadow(x, y + 10, 7);
   if (it.k === 'fuse') { ctx.fillStyle = 'rgba(255,216,77,.35)'; ctx.beginPath(); ctx.arc(x, y - 4 + b, 15, 0, 7); ctx.fill(); }
+  if (it.k === 'key') { ctx.fillStyle = `rgba(255,216,77,${.35 + .2 * Math.sin(now * 5)})`; ctx.beginPath(); ctx.arc(x, y - 4 + b, 17, 0, 7); ctx.fill(); if (it.fuse && spr('fuse', x, y + 8 + b, 26)) return; ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.ic, x, y - 4 + b); return; }
   const nm = it.k === 'fuse' ? 'fuse' : 'it_' + it.k; if (spr(nm, x, y + 8 + b, it.k === 'fuse' ? 26 : 22)) return;
   ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText({ fuse: '⚡', bat: '🔋', drink: '🥤', shoe: '👟', deed: '📄', lamp: '🔦', chicken: '🍗' }[it.k], x, y - 4 + b);
 }
@@ -517,7 +611,8 @@ function draw() {
   for (const it of ITEMS) if (!it.got) { const ix = it.x * T, iy = it.y * T; if (ix < L || ix > R || iy < U || iy > D) continue; list.push([iy + T * .6, 2, it]); }
   for (const zz of Z) { const zx = zz.x * T, zy = zz.y * T; if (zx < L || zx > R || zy < U || zy > D) continue; list.push([zy + 12, 3, zz]); }
   for (const h of HIDES) if (h.k === 'bin') { const hx = h.x * T, hy = h.y * T; if (hx < L || hx > R || hy < U || hy > D) continue; list.push([hy + T - 4, 5, h]); }
-  for (const d of DECO) { const dx = d.x * T, dy = d.y * T; if (dx < L || dx > R || dy < U || dy > D) continue; list.push([dy, 7, d]); }
+  if (!INDOOR) for (const f of FAC) { const fx = f.ex * T, fy = f.ey * T; if (fx < L || fx > R || fy < U || fy > D) continue; list.push([fy + T * .5, 8, f]); }
+  if (!INDOOR) for (const d of DECO) { const dx = d.x * T, dy = d.y * T; if (dx < L || dx > R || dy < U || dy > D) continue; list.push([dy, 7, d]); }
   if (P.fx.chicken && P.bait) list.push([P.bait.y * T, 6, P.bait]);
   list.push([P.y * T + 12, 4, P]);
   list.sort((a, b) => a[0] - b[0]);
@@ -527,6 +622,8 @@ function draw() {
     else if (k === 2) drawItem(o, o.x * T + T / 2, o.y * T + T / 2);
     else if (k === 3) drawZombie(o, o.x * T, o.y * T);
     else if (k === 5) drawBin(o.x * T + T / 2, o.y * T + T / 2);
+    else if (k === 8) { const X = o.ex * T + T / 2, Y = o.ey * T + T; ctx.fillStyle = o.done ? 'rgba(93,224,160,.25)' : `rgba(255,216,77,${.25 + .15 * Math.sin(now * 4)})`; ctx.beginPath(); ctx.ellipse(X, Y - 6, 20, 8, 0, 0, 7); ctx.fill(); spr('ob_door', X, Y - 6, 30);
+      ctx.font = '800 10px sans-serif'; const lb = (o.done ? '✅ ' : o.ic + ' ') + o.n, lw = ctx.measureText(lb).width + 12; ctx.fillStyle = o.done ? 'rgba(20,60,40,.85)' : 'rgba(60,20,10,.88)'; ctx.fillRect(X - lw / 2, Y - 50, lw, 15); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lb, X, Y - 42); }
     else if (k === 7) { if (o.light && nightLv() > .2) { ctx.fillStyle = 'rgba(255,220,140,.18)'; ctx.beginPath(); ctx.ellipse(o.x * T, o.y * T, 26, 10, 0, 0, 7); ctx.fill(); } spr(o.n, o.x * T, o.y * T + 2, o.h); }
     else if (k === 6) { ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍗', o.x * T, o.y * T + Math.sin(now * 8) * 2); }
     else if (k === 4 && !(P.inv > 0 && Math.floor(now * 12) % 2)) { if (P.hidden) ctx.globalAlpha = .35; drawPlayer(P.x * T, P.y * T); ctx.globalAlpha = 1; }
@@ -535,14 +632,15 @@ function draw() {
   // 어둠 + 손전등 (화면 좌표)
   const sx = (P.x * T - camX) * z, sy = (P.y * T - camY) * z;
   dctx.setTransform(DPR, 0, 0, DPR, 0, 0); dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, VW, VH);
-  const NL = nightLv(); dctx.fillStyle = `rgba(3,5,14,${.06 + .86 * NL})`; dctx.fillRect(0, 0, VW, VH); if (NL < .02) { dctx.fillStyle = 'rgba(255,190,120,0)'; }
+  const NL = darkLv(); dctx.fillStyle = `rgba(3,5,14,${.06 + .86 * NL})`; dctx.fillRect(0, 0, VW, VH); if (NL < .02) { dctx.fillStyle = 'rgba(255,190,120,0)'; }
   dctx.globalCompositeOperation = 'destination-out';
   const amb = T * z * (P.bat > 0 ? 2.3 : 1.5);
   let g = dctx.createRadialGradient(sx, sy, 0, sx, sy, amb); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(sx, sy, amb, 0, 7); dctx.fill();
   const Lc = coneLen() * T * z; if (Lc > 0) { const fl = P.bat < 15 && Math.random() < .15 ? .3 : 1; g = dctx.createRadialGradient(sx, sy, 0, sx, sy, Lc); g.addColorStop(0, `rgba(0,0,0,${fl})`); g.addColorStop(.75, `rgba(0,0,0,${.88 * fl})`); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.moveTo(sx, sy); dctx.arc(sx, sy, Lc, P.a - coneA(), P.a + coneA()); dctx.closePath(); dctx.fill(); }
   for (const b of BLD) if (b.kind !== 'apt') { const lx = ((b.x + b.w / 2) * T - camX) * z, ly = ((b.y + b.h) * T - camY) * z; if (lx < -80 || lx > VW + 80 || ly < -80 || ly > VH + 80) continue; g = dctx.createRadialGradient(lx, ly, 0, lx, ly, 40 * z); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(lx, ly, 40 * z, 0, 7); dctx.fill(); }
-  if (NL > .05) for (const d of DECO) { if (!d.light) continue; const lx = (d.x * T - camX) * z, ly = ((d.y - .4) * T - camY) * z, rr = 58 * z; if (lx < -rr || lx > VW + rr || ly < -rr || ly > VH + rr) continue; g = dctx.createRadialGradient(lx, ly, 0, lx, ly, rr); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(lx, ly, rr, 0, 7); dctx.fill(); }
-  if (gateOpen) { const gx = ((GATE_X0 + GATE_X1 + 1) / 2 * T - camX) * z, gy = ((GATE_Y + .5) * T - camY) * z; g = dctx.createRadialGradient(gx, gy, 0, gx, gy, T * 4 * z); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(gx, gy, T * 4 * z, 0, 7); dctx.fill(); }
+  if (!INDOOR) for (const f of FAC) { if (f.done) continue; const lx = ((f.ex + .5) * T - camX) * z, ly = ((f.ey + .5) * T - camY) * z, rr = 46 * z; if (lx < -rr || lx > VW + rr || ly < -rr || ly > VH + rr) continue; g = dctx.createRadialGradient(lx, ly, 0, lx, ly, rr); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(lx, ly, rr, 0, 7); dctx.fill(); }
+  if (NL > .05 && !INDOOR) for (const d of DECO) { if (!d.light) continue; const lx = (d.x * T - camX) * z, ly = ((d.y - .4) * T - camY) * z, rr = 58 * z; if (lx < -rr || lx > VW + rr || ly < -rr || ly > VH + rr) continue; g = dctx.createRadialGradient(lx, ly, 0, lx, ly, rr); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(lx, ly, rr, 0, 7); dctx.fill(); }
+  if (gateOpen && !INDOOR) { const gx = ((GATE_X0 + GATE_X1 + 1) / 2 * T - camX) * z, gy = ((GATE_Y + .5) * T - camY) * z; g = dctx.createRadialGradient(gx, gy, 0, gx, gy, T * 4 * z); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(gx, gy, T * 4 * z, 0, 7); dctx.fill(); }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(dark, 0, 0);
   // 어둠 위: 좀비 눈, 유령
   ctx.setTransform(DPR * z, 0, 0, DPR * z, 0, 0); ctx.save(); ctx.translate(-Math.round(camX), -Math.round(camY));
@@ -561,21 +659,25 @@ function draw() {
       ctx.font = '700 11px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(Math.round(d * 3) + 'm', clamp(ax, 24, VW - 24), clamp(ay, 90, VH - 40) + 18); } }
   if (P.inv > 1.2) { ctx.fillStyle = `rgba(200,0,20,${(P.inv - 1.2) * .8})`; ctx.fillRect(0, 0, VW, VH); }
 }
-function target() { if (gateOpen) return { x: (GATE_X0 + GATE_X1 + 1) / 2, y: GATE_Y + .5 }; let b = null, bd = 1e9; for (const it of ITEMS) { if (it.k !== 'fuse' || it.got) continue; const d = Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y); if (d < bd) { bd = d; b = { x: it.x + .5, y: it.y + .5 }; } } return b; }
+function target() {
+  if (INDOOR) { const k = ITEMS.find(i => i.k === 'key' && !i.got); return k ? { x: k.x + .5, y: k.y + .5 } : { x: INDOOR.exit.x + .5, y: INDOOR.exit.y + .5 }; }
+  if (!gateOpen) { let b = null, bd = 1e9; for (const f of FAC) { if (f.done) continue; const d = Math.hypot(f.ex + .5 - P.x, f.ey + .5 - P.y); if (d < bd) { bd = d; b = { x: f.ex + .5, y: f.ey + .5 }; } } if (b) return b; }
+  if (gateOpen) return { x: (GATE_X0 + GATE_X1 + 1) / 2, y: GATE_Y + .5 }; let b = null, bd = 1e9; for (const it of ITEMS) { if (it.k !== 'fuse' || it.got) continue; const d = Math.hypot(it.x + .5 - P.x, it.y + .5 - P.y); if (d < bd) { bd = d; b = { x: it.x + .5, y: it.y + .5 }; } } return b; }
 
 // ===== HUD·메시지 =====
 function say(h, ms) { const m = $('#msg'); m.innerHTML = h; m.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove('on'), ms || 2000); }
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-function hud() { $('#hp').textContent = '❤️'.repeat(Math.max(0, P.hp)) + '🖤'.repeat(Math.max(0, 3 - P.hp)); $('#bat').style.width = P.bat + '%'; $('#bat').style.background = P.bat < 20 ? '#ff5a5a' : '#ffd84d'; $('#sta').style.width = P.sta + '%'; $('#fz').textContent = gateOpen ? '🚇 탈출!' : `⚡ ${fuses}/3`; const tt = now % CYC, nl = nightLv(); $('#tm').textContent = nl > .5 ? `🌙 아침까지 ${Math.ceil(CYC - tt)}s` : `☀️ 밤까지 ${Math.max(0, Math.ceil(DAY - 8 - tt))}s`; $('#tm').style.color = nl > .5 ? '#9fb4ff' : (DAY - 8 - tt < 10 ? '#ffb46b' : '#fff');
+function hud() { $('#hp').textContent = '❤️'.repeat(Math.max(0, P.hp)) + '🖤'.repeat(Math.max(0, 3 - P.hp)); $('#bat').style.width = P.bat + '%'; $('#bat').style.background = P.bat < 20 ? '#ff5a5a' : '#ffd84d'; $('#sta').style.width = P.sta + '%'; $('#fz').textContent = gateOpen ? '🚇 탈출!' : `🎒 ${fuses}/${NEED}`; const tt = now % CYC, nl = nightLv(); $('#tm').textContent = nl > .5 ? `🌙 아침까지 ${Math.ceil(CYC - tt)}s` : `☀️ 밤까지 ${Math.max(0, Math.ceil(DAY - 8 - tt))}s`; $('#tm').style.color = nl > .5 ? '#9fb4ff' : (DAY - 8 - tt < 10 ? '#ffb46b' : '#fff');
   const fxs = [['shoe', '👟'], ['deed', '📄'], ['lamp', '🔦'], ['chicken', '🍗']].filter(([k]) => P.fx[k] > 0).map(([k, i]) => i + Math.ceil(P.fx[k])); $('#fx').style.display = fxs.length ? 'block' : 'none'; $('#fx').textContent = fxs.join(' '); }
 
 // ===== 배치도 =====
 function openMap() {
   if (state !== 'play') return; state = 'map'; pauseAt = performance.now(); const mc = $('#mapc'), k = 6; mc.width = W * k; mc.height = H * k; const m = mc.getContext('2d');
-  if (okI(FI.map)) m.drawImage(FI.map, 0, 0, W * k, H * k); else for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = M[y * W + x]; m.fillStyle = v === B ? '#59617a' : v === TR ? '#1f4a2b' : v === G ? '#2c2f38' : v === PATH ? '#5a5240' : v === F ? '#666' : v === GATE ? '#c33' : v === DECOY ? '#a80' : '#18261c'; m.fillRect(x * k, y * k, k, k); }
+  if (okI(FI.map) && !INDOOR) m.drawImage(FI.map, 0, 0, W * k, H * k); else for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = M[y * W + x]; m.fillStyle = v === B ? '#59617a' : v === TR ? '#1f4a2b' : v === G ? '#2c2f38' : v === PATH ? '#5a5240' : v === F ? '#666' : v === GATE ? '#c33' : v === DECOY ? '#a80' : '#18261c'; m.fillRect(x * k, y * k, k, k); }
   m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillStyle = '#fff'; m.font = '800 16px sans-serif';
   for (const z of Object.values(zones)) m.fillText(z.n, (z.x0 + z.x1) / 2 * k, (z.y0 + z.y1) / 2 * k);
   m.font = '700 11px sans-serif'; m.fillStyle = '#ffe08a'; for (const b of BLD) if (b.kind !== 'apt') m.fillText(b.label, (b.x + b.w / 2) * k, (b.y + b.h / 2) * k); m.fillStyle = '#ff8a8a'; m.font = '800 14px sans-serif'; m.strokeStyle = '#000'; m.lineWidth = 3; m.strokeText('🚇 둔촌동역 게이트', 48 * k, (GATE_Y - 2) * k); m.fillText('🚇 둔촌동역 게이트', 48 * k, (GATE_Y - 2) * k); m.fillText('⛔ 공사중', 86 * k, 12 * k);
+  if (!INDOOR) { m.font = '800 13px sans-serif'; for (const f of FAC) { const lb = (f.done ? '✅' : f.ic) + ' ' + f.n; m.lineWidth = 3; m.strokeStyle = '#000'; m.strokeText(lb, (f.ex + .5) * k, (f.ey + .5) * k); m.fillStyle = f.done ? '#7dffb0' : '#ffe08a'; m.fillText(lb, (f.ex + .5) * k, (f.ey + .5) * k); } }
   for (const it of ITEMS) if (it.k === 'fuse' && !it.got) { m.fillStyle = 'rgba(255,216,77,.25)'; m.beginPath(); m.arc((it.x + .5) * k + ri(-20, 20), (it.y + .5) * k + ri(-20, 20), 40, 0, 7); m.fill(); }
   m.fillStyle = '#2b6cff'; m.beginPath(); m.arc(P.x * k, P.y * k, 6, 0, 7); m.fill(); m.strokeStyle = '#fff'; m.lineWidth = 2; m.stroke();
   m.fillStyle = '#fff'; m.font = '700 12px sans-serif'; m.fillText('나', P.x * k, P.y * k - 13);
@@ -597,9 +699,9 @@ function win() {
 }
 function lose(text) {
   state = 'end'; stat('lose', 'f' + fuses);
-  end(`<div class="kick">GAME OVER</div><h2>🧟 좀비가 되어 입주했습니다</h2><p>${text}<br>퓨즈 ${fuses}/3개 · 버틴 시간 ${fmt(now)}</p>
+  end(`<div class="kick">GAME OVER</div><h2>🧟 좀비가 되어 입주했습니다</h2><p>${text}<br>탈출 물품 ${fuses}/${NEED}개 · 버틴 시간 ${fmt(now)}</p>
     ${revived ? '' : '<button class="btn y" id="bRevive">🎬 광고 보고 그 자리에서 부활 (❤️×2)</button>'}
-    <button class="btn" id="bAgain">🔁 처음부터 다시</button><button class="btn g" id="bShare">💬 친구에게 도전장 보내기</button><button class="btn g" id="bHome">처음으로</button>`, `🧟 올림픽파크포레온에서 퓨즈 ${fuses}/3개까지 모으고 좀비가 됐어요… 너는 탈출할 수 있어?`);
+    <button class="btn" id="bAgain">🔁 처음부터 다시</button><button class="btn g" id="bShare">💬 친구에게 도전장 보내기</button><button class="btn g" id="bHome">처음으로</button>`, `🧟 올림픽파크포레온에서 탈출 물품 ${fuses}/${NEED}개까지 모으고 좀비가 됐어요… 너는 탈출할 수 있어?`);
 }
 function end(html, shareText) {
   document.body.classList.remove('playing'); $('#hide').style.display = 'none'; $('#hud').style.display = 'none'; $('#endBox').innerHTML = html; $('#sEnd').classList.add('on');
