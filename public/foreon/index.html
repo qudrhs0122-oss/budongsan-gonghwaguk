@@ -72,6 +72,7 @@ body.playing #mm{display:block}
 .stat{display:flex;justify-content:center;gap:10px;margin:12px 0}.stat div{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;min-width:86px}.stat b{display:block;font-size:20px}.stat small{font-size:11px;color:#9aa0ae}
 a{color:#9ec5ff}
 </style>
+<link rel="manifest" href="/foreon/manifest.webmanifest"><meta name="theme-color" content="#2a1550"><link rel="apple-touch-icon" href="/foreon/img/icon-192.png">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -1006,5 +1007,6 @@ function start() { newGame(); document.body.classList.add('playing'); $('#hud').
 $('#bStart').onclick = () => { $('#sTitle').classList.remove('on'); beep(1, .01); if (!store.get('seenPro', 0)) { store.set('seenPro', 1); story(PROLOGUE, start); } else story(PROLOGUE.slice(2), start); };
 requestAnimationFrame(loop);
 </script>
+<script>if("serviceWorker" in navigator&&location.hostname==="aptgame.kr")navigator.serviceWorker.register("/foreon/sw.js",{scope:"/foreon/"}).catch(()=>{});</script>
 </body>
 </html>
