@@ -491,7 +491,7 @@ let HIDES = [], P, Z, GH, ITEMS, state = 'title', t0 = 0, now = 0, fuses = 0, ga
 const keys = {}; let joy = null, runHeld = false;
 function mkWalker(x, y, dir) { return { tx: x, ty: y, nx: x, ny: y, prog: 1, x: x + .5, y: y + .5, dir: dir || 'down', step: 0 }; }
 function newGame() {
-  WFX = []; kills = 0; INDOOR = null; START.x = HOME.x; START.y = HOME.y;
+  WFX = []; PARTS = []; kills = 0; INDOOR = null; START.x = HOME.x; START.y = HOME.y;
   buildMap(); START.x = HOME.x; START.y = HOME.y; calcReach();
   P = Object.assign(mkWalker(START.x, START.y, 'up'), { a: -Math.PI / 2, hp: 3, bat: 100, sta: 100, inv: 0, hideG: 100, hidden: null, wpn: null, fx: { shoe: 0, deed: 0, lamp: 0, chicken: 0 } });
   wasNight = false; HIDES = [];
@@ -676,6 +676,8 @@ function update(dt) {
     if (d < .6 && !P.hidden && !P.fx.deed) { killer = 'gh'; hit('👻 무주택자 유령이 몸을 통과했어요! 오싹…', null); const a = rnd(0, 6.28); g.x = clamp(P.x + Math.cos(a) * 18, 2, W - 2); g.y = clamp(P.y + Math.sin(a) * 18, 2, H - 2); }
   }
   for (const f of WFX) f.t -= dt; WFX = WFX.filter(f => f.t > 0);
+  if (P.swing && (P.swing.t += dt) > P.swing.dur) P.swing = null;
+  for (const q of PARTS) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .9; q.vy *= .9; q.r += dt * 22; q.t -= dt; } PARTS = PARTS.filter(q => q.t > 0);
   spawnT += dt; if (spawnT > 45) { spawnT = 0; if (!INDOOR) { addZombie(14); addZombie(14); if (GH.length < 6) addGhost(); } }
   beatT -= dt; if (nearest < 7 && beatT <= 0 && !P.hidden) { beep(60, .12, 'sine', .18); setTimeout(() => beep(55, .1, 'sine', .12), 140); beatT = .35 + nearest * .12; if (navigator.vibrate && store.get('vib', 1) && nearest < 3) navigator.vibrate(30); }
   shake = Math.max(0, shake - dt * 3);
@@ -818,6 +820,7 @@ function draw() {
     else if (k === 6) { ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍗', o.x * T, o.y * T + Math.sin(now * 8) * 2); }
     else if (k === 4 && !(P.inv > 0 && Math.floor(now * 12) % 2)) { if (P.hidden) ctx.globalAlpha = .35; drawPlayer(P.x * T, P.y * T); ctx.globalAlpha = 1; }
   }
+  drawWeaponFx();
   for (const f of WFX) { const a = Math.max(0, f.t / .6); ctx.globalAlpha = a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x * T, f.y * T, f.r * T * (1.2 - a * .5), 0, 7); ctx.stroke(); ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f.ic, f.x * T, f.y * T - 10 - (1 - a) * 16); ctx.globalAlpha = 1; }
   ctx.restore();
   // 어둠 + 손전등 (화면 좌표)
@@ -872,13 +875,32 @@ function say(h, ms) { const m = $('#msg'); m.innerHTML = h; m.classList.add('on'
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 // ===== 무기(소모형): 주우면 '공격' 버튼이 생기고 가까운 좀비·유령을 처치 =====
 const WPN = { ext: { ic: '🧯', n: '소화기', use: 3, r: 3.2, all: true, msg: '치이익—! 소화기 분사' }, club: { ic: '🏏', n: '야구 배트', use: 2, r: 1.9, all: false, msg: '딱!' }, umb: { ic: '☂️', n: '장우산', use: 2, r: 2.2, all: false, msg: '휘익—!' } };
-let WFX = [], kills = 0;
+let WFX = [], kills = 0, PARTS = [];
 function drawWpnBtn() { const b = $('#atk'); if (!b) return; const w = P && P.wpn; b.style.display = w && state === 'play' ? 'block' : 'none'; if (w) b.innerHTML = `${WPN[w.k].ic}<small>공격 ×${w.n}</small>`; }
+function drawWeaponFx() {
+  const px = P.x * T, py = P.y * T + 2;
+  // 소화기 분사: 하얀 연기 입자
+  for (const q of PARTS) { ctx.globalAlpha = Math.min(1, q.t * 1.6) * .8; ctx.fillStyle = '#f2f6ff'; ctx.beginPath(); ctx.arc(q.x * T, q.y * T, q.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  const sw = P.swing, w = P.wpn;
+  if (sw && sw.k !== 'ext') { // 배트·우산 휘두르기: 무기가 몸 앞으로 호를 그리며 회전
+    const pr = sw.t / sw.dur, e = 1 - Math.pow(1 - pr, 3), ang = sw.a - 1.5 + e * 3, R = sw.k === 'umb' ? 26 : 24;
+    ctx.strokeStyle = `rgba(255,220,120,${.9 * (1 - pr)})`; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(px, py - 6, R, sw.a - 1.5, ang); ctx.stroke();
+    ctx.save(); ctx.translate(px + Math.cos(ang) * R, py - 6 + Math.sin(ang) * R); ctx.rotate(ang + Math.PI / 4); ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(WPN[sw.k].ic, 0, 0); ctx.restore(); return;
+  }
+  if (sw && sw.k === 'ext') { // 분사 중: 소화기를 앞으로 들고 흔들림
+    const j = Math.sin(sw.t * 60) * 1.5; ctx.save(); ctx.translate(px + Math.cos(sw.a) * 14 + j, py - 4 + Math.sin(sw.a) * 9); ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🧯', 0, 0); ctx.restore(); return;
+  }
+  if (w && !P.hidden) { // 들고 다니는 무기
+    const bob = P.moving ? Math.sin(P.step * Math.PI * 2) * 2 : 0; ctx.save(); ctx.translate(px + Math.cos(P.a) * 13, py - 4 + Math.sin(P.a) * 7 + bob); ctx.rotate(w.k === 'ext' ? 0 : -.5); ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(WPN[w.k].ic, 0, 0); ctx.restore();
+  }
+}
 function attack() {
   const w = P && P.wpn; if (!w || state !== 'play' || P.hidden) return; const D = WPN[w.k];
   const tg = [...Z.map(o => ({ o, g: 0 })), ...GH.map(o => ({ o, g: 1 }))].map(t => ({ ...t, d: Math.hypot(t.o.x - P.x, t.o.y - P.y) })).filter(t => t.d <= D.r).sort((a, b) => a.d - b.d);
   const hitL = D.all ? tg : tg.slice(0, 1);
-  w.n--; WFX.push({ x: P.x, y: P.y, r: D.r, t: .45, ic: D.ic }); beep(D.all ? 300 : 520, .15, 'square', .06);
+  w.n--; WFX.push({ x: P.x, y: P.y, r: D.r, t: .45, ic: '' });
+  P.swing = { k: w.k, t: 0, dur: w.k === 'ext' ? .7 : .32, a: P.a };
+  if (w.k === 'ext') for (let i = 0; i < 46; i++) { const sp = rnd(-.55, .55), v = rnd(4, 9); PARTS.push({ x: P.x + Math.cos(P.a) * .4, y: P.y + Math.sin(P.a) * .4, vx: Math.cos(P.a + sp) * v, vy: Math.sin(P.a + sp) * v, t: rnd(.45, .8), r: rnd(4, 9) }); } beep(D.all ? 300 : 520, .15, 'square', .06);
   for (const t of hitL) { if (t.g) GH.splice(GH.indexOf(t.o), 1); else Z.splice(Z.indexOf(t.o), 1); kills++; WFX.push({ x: t.o.x, y: t.o.y, r: .9, t: .6, ic: t.g ? '💨' : '💥' }); }
   say(hitL.length ? `${D.ic} ${D.msg} ${hitL.length > 1 ? hitL.length + '마리 ' : ''}처치! ${w.n > 0 ? '(남은 ' + w.n + '회)' : '— ' + D.n + ' 다 썼어요'}` : `${D.ic} 헛스윙… 가까이 가서 써요 ${w.n > 0 ? '(남은 ' + w.n + '회)' : ''}`, 1600);
   stat('weapon', w.k + (hitL.length ? '_hit' : '_miss')); if (w.n <= 0) P.wpn = null; drawWpnBtn();
