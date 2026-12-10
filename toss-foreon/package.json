@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node prep.mjs && vite build && ait build",
+    "build": "node prep.mjs && python3 shrink.py && vite build && ait build",
     "deploy": "ait deploy"
   },
   "dependencies": { "@apps-in-toss/web-framework": "^3" },
