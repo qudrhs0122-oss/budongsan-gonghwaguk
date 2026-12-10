@@ -54,7 +54,7 @@ const setF = (k, v) => { G.flags[k] = v === undefined ? 1 : v; save(); };
 function bgGround(m) {
   const c = document.createElement('canvas'); c.width = m.W * T; c.height = m.H * T; const g = c.getContext('2d');
   const im = IMG[m.bg] || (IMG[m.bg] = Object.assign(new Image(), { src: 'img/' + m.bg + '.webp' }));
-  const paint = () => { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); if (mini && M === m) buildMini(); };
+  const paint = () => { c.gimg = { im, k: c.width / im.naturalWidth }; if (mini && M === m) buildMini(); };
   if (ok(im)) paint(); else { g.fillStyle = '#1a1626'; g.fillRect(0, 0, c.width, c.height); im.addEventListener('load', paint, { once: true }); }
   return c;
 }
@@ -474,7 +474,7 @@ function openMap() {
 function drawBigMap() {
   const c = $('#mapC'), wrap = c.parentNode, w = wrap.clientWidth || 800, h = Math.round(w * M.H / M.W);
   c.width = w * DPR; c.height = h * DPR; c.style.height = h + 'px'; const g = c.getContext('2d'); g.imageSmoothingEnabled = true;
-  if (ground) g.drawImage(ground, 0, 0, c.width, c.height);
+  if (ground && ground.gimg) g.drawImage(ground.gimg.im, 0, 0, c.width, c.height); else if (ground) g.drawImage(ground, 0, 0, c.width, c.height);
   const s = c.width / M.W; mapMarks(g, s, s, Math.max(4, s * .35));
 }
 function closeMap() { $('#mapP').classList.add('hide'); if (state === 'menu') state = 'play'; clearPress(); }
@@ -687,7 +687,8 @@ function draw() {
   ctx.fillStyle = '#07060c'; ctx.fillRect(0, 0, vw, vh);
   ctx.save(); ctx.translate(-cx, -cy);
   const sx = Math.max(0, cx), sy = Math.max(0, cy), sw = Math.min(ground.width - sx, Math.ceil(vw) + 2), shh = Math.min(ground.height - sy, Math.ceil(vh) + 2);
-  if (sw > 0 && shh > 0) ctx.drawImage(ground, sx, sy, sw, shh, sx, sy, sw, shh);
+  if (ground.gimg) { const { im, k } = ground.gimg; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if (sw > 0 && shh > 0) ctx.drawImage(im, sx / k, sy / k, sw / k, shh / k, sx, sy, sw, shh); ctx.imageSmoothingEnabled = false; }
+  else if (sw > 0 && shh > 0) ctx.drawImage(ground, sx, sy, sw, shh, sx, sy, sw, shh);
   // 바닥 효과 (예고 원 등)
   for (const a of areas) drawArea(a, true);
   // 깊이 정렬
