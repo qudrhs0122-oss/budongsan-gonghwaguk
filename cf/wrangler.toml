@@ -1,0 +1,27 @@
+# Cloudflare Workers 배포 설정 (Render 대체) — 사장님 계정에서 GitHub 연결로 자동 배포
+name = "aptgame"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aptgame"
+database_id = "REPLACE_AFTER_CREATE"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+ADSENSE_CLIENT = "ca-pub-2150655592231599"
+ADSENSE_BANNER_SLOT = "4104692035"
+JOHAPJANG_ORIGIN = "https://qudrhs0122-oss.github.io/johapjang-game"
+SITE_ORIGIN = "https://aptgame.kr"
