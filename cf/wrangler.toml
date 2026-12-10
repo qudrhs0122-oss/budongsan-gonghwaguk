@@ -14,7 +14,7 @@ not_found_handling = "404-page"
 [[d1_databases]]
 binding = "DB"
 database_name = "aptgame"
-database_id = "REPLACE_AFTER_CREATE"
+database_id = "85e39876-f2aa-4160-8cf4-7aa4a70eef90"
 migrations_dir = "migrations"
 
 [triggers]
