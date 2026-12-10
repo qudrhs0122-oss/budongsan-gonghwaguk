@@ -21,3 +21,9 @@
 - 아이콘·그래픽·스크린샷: `release/store-assets/seoul/`
 - 앱 포장 설정(TWA): `release/twa/` (서명 키는 저장소에 넣지 않음)
 - 토스 업데이트 번들: `cd toss-seoul && npm install && npm run build` → `toss-seoul/seoulapt.ait` (용량 3.5MB, .gitignore 대상)
+
+## 포레온 토스 등급분류 (2026-12-11)
+- MS 스토어: https://apps.microsoft.com/detail/9N2LLC8KJ67R (승인됨)
+- IARC Global Rating ID: 85a52966-f7a6-8898-8cb0-3fd6ce27b53f
+- 한국(GRAC) 12세 이상 · 내용정보: 공포
+- 토스 콘솔 남은 일: 등급분류일자·번호 입력 → 게임 주요화면 2쌍 → 동의 체크 → 검토 요청
