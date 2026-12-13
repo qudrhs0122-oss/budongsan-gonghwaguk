@@ -279,7 +279,7 @@ function misTouch(o) {
   else if (o.t === 'pick') { o.gone = 1; st.got++; beep(880, .12); if (st.got >= m.clue.n) { say(m.done, 3000); misReward(f); } else say(`${o.ic} ${o.lab} 발견! (${st.got}/${m.clue.n})`, 1500); }
   else if (o.t === 'sw') { if (o.on) return; if (o.n === st.seq + 1) { o.on = 1; o.ic = '💡'; st.seq++; beep(520 + st.seq * 120, .15, 'square', .05);
       if (st.seq >= m.n) { say(m.done, 3000); misReward(f, { x: o.x, y: o.y + (SOLID.has(M[(o.y + 1) * W + o.x]) ? -1 : 1) }); } else say(`💡 ${'①②③④'[o.n - 1]} 켜짐! 다음은 ${'①②③④'[st.seq]}`, 1600); }
-    else { for (const it of ITEMS) if (it.t === 'sw') { it.on = 0; it.ic = '🎚️'; } st.seq = 0; beep(120, .4, 'sawtooth', .08); shake = .6; for (let i = 0; i < 2; i++) { const z = addZombie(6); z.st = 'chase'; } say('⚠️ 순서가 틀렸어요! 전원이 내려가고 소리에 좀비가 몰려와요. ①부터 다시!', 2600); } }
+    else { beep(120, .4, 'sawtooth', .08); shake = .5; if (!st.wrongCD || now - st.wrongCD > 6) { st.wrongCD = now; const z = addZombie(6); z.st = 'chase'; } say(`⚠️ 그건 ${'①②③④'[o.n - 1]} 스위치예요! 지금은 <b>${'①②③④'[st.seq]}</b> 차례 — 소리에 좀비가 다가와요`, 2200); } }
   else if (o.t === 'memo') { o.gone = 1; st.knows = 1; beep(880, .12); say(`📝 락커 키 메모: "내 짐은 <b>${st.no}번 락커</b>에 있음"<br>⬇️ 지하2층 사우나로 내려가요!`, 3400); }
   else if (o.t === 'lock') { if (!st.knows) { say('🗄️ 락커가 잠겨 있어요. 피트니스에서 번호 메모를 찾아봐요', 2200); return; }
     if (o.no === st.no) { o.gone = 1; say(`🗄️ ${o.no}번 락커가 열렸어요!`, 2200); misReward(f, { x: o.x, y: o.y }); }
@@ -859,10 +859,15 @@ function draw() {
 }
 let ROUTE = [], routeT = 0;
 function calcRoute() { const tg = target(); ROUTE = []; if (!tg || !P) return; const tx = Math.floor(tg.x), ty = Math.floor(tg.y), sx = P.tx, sy = P.ty;
+  // 실내: 목적지가 아닌 출구 칸은 길 안내에서 피함(안내를 따라가다 밖으로 튕겨 나가던 버그)
+  const avoid = new Set(); if (INDOOR) for (const o of ITEMS) if (o.k === 'mo' && !o.gone && !(o.x === tx && o.y === ty) && (o.t === 'sw' || o.t === 'lock' || o.t === 'term')) avoid.add(o.y * W + o.x);
+  const exitBlock0 = INDOOR ? (x, y) => INDOOR.lv.exits.some(e => x >= e.x0 && x <= e.x1 && y >= e.y0 && y <= e.y1 && !(tx >= e.x0 && tx <= e.x1 && ty >= e.y0 && ty <= e.y1)) : null;
+  let exitBlock = (x, y) => (exitBlock0 && exitBlock0(x, y)) || avoid.has(y * W + x);
+  for (let pass = 0; pass < 2; pass++) { if (pass) { exitBlock = exitBlock0; ROUTE = []; }
   const prev = new Int32Array(W * H).fill(-1), q = [sy * W + sx]; prev[q[0]] = q[0]; let h = 0, end = -1;
   while (h < q.length) { const i = q[h++], x = i % W, y = (i / W) | 0; if (Math.abs(x - tx) + Math.abs(y - ty) <= 1) { end = i; break; }
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (prev[j] >= 0 || SOLID.has(M[j])) continue; prev[j] = i; q.push(j); } }
-  if (end < 0) return; let c = end; while (c !== prev[c]) { ROUTE.push(c); c = prev[c]; } ROUTE.reverse(); }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const j = ny * W + nx; if (prev[j] >= 0 || SOLID.has(M[j]) || (exitBlock && exitBlock(nx, ny))) continue; prev[j] = i; q.push(j); } }
+  if (end < 0) continue; let c = end; while (c !== prev[c]) { ROUTE.push(c); c = prev[c]; } ROUTE.reverse(); return; } }
 function target() {
   if (INDOOR) { const k = ITEMS.find(i => i.k === 'key' && !i.got); if (k) return { x: k.x + .5, y: k.y + .5 };
     const st = INDOOR.ms, m = misOf(INDOOR); if (m && st && !INDOOR.done && !st.ready) { let best = null, bd = 1e9; for (const o of ITEMS) { if (o.k !== 'mo' || o.gone) continue; if (o.t === 'sw' && (o.on || o.n !== st.seq + 1)) continue; if (o.t === 'term' && st.got < m.clue.n) continue; if (o.t === 'lock' && (!st.knows || o.no !== st.no)) continue; const d = Math.hypot(o.x - P.x, o.y - P.y); if (d < bd) { bd = d; best = { x: o.x + .5, y: o.y + .5 }; } } if (best) return best;
