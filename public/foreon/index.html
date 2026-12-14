@@ -965,7 +965,7 @@ function lose(text) {
 function end(html, shareText) {
   try { if (window.IAPF) html = IAPF.endHtml(html); } catch (e) {}
   html = html.replace('</p>', '</p>') + (html.includes('가상의 코믹') ? '' : '<p class="small">실존 단지 이름만 빌린 가상의 코믹 호러예요. 실제 단지·주민과 관계없어요.</p>'); document.body.classList.remove('playing'); $('#hide').style.display = 'none'; $('#hud').style.display = 'none'; $('#endBox').innerHTML = html; $('#sEnd').classList.add('on');
-  $('#bAgain').onclick = () => { $('#sEnd').classList.remove('on'); start(); };
+  $('#bAgain').onclick = () => { $('#sEnd').classList.remove('on'); interAd(start); };
   $('#bHome').onclick = () => { $('#sEnd').classList.remove('on'); $('#sTitle').classList.add('on'); state = 'title'; showBest(); };
   $('#bShare').onclick = () => share(shareText);
   try { window.IAPF && IAPF.bindEnd(); } catch (e) {}
@@ -978,10 +978,19 @@ function share(text) {
   else { try { navigator.clipboard.writeText(all); say('📋 링크를 복사했어요. 카톡에 붙여넣어 보세요!', 2200); } catch (e) {} }
   stat('share');
 }
+// 전면 광고: '다시 하기' 2번에 1번, 최소 3분 간격 (광고 제거 구매자·광고 미연결이면 건너뜀)
+let interN = 0, interAt = 0;
+function interAd(cb) {
+  interN++;
+  if (!(window.adBreak && window.ADS_ON) || window.__NOADS || interN % 2 || Date.now() - interAt < 180e3) return cb();
+  let done = false; const fin = () => { if (!done) { done = true; cb(); } };
+  try { adBreak({ type: 'next', name: 'retry', adBreakDone: r => { if (r && r.breakStatus === 'viewed') interAt = Date.now(); fin(); } }); } catch (e) { fin(); }
+  setTimeout(fin, 60e3);
+}
 // 보상형 광고 (광고가 연결되기 전엔 무료)
 function rewardAd(cb) {
   if (window.__freeReward) { window.__freeReward = 0; cb(); return; }
-  if (window.adBreak && window.ADS_ON) { let g = false; adBreak({ type: 'reward', name: 'revive', beforeReward: s => s(), adViewed: () => { g = true; }, adDismissed: () => say('광고를 끝까지 봐야 부활할 수 있어요', 2000), adBreakDone: () => { if (g) cb(); } }); return; }
+  if (window.adBreak && window.ADS_ON) { let g = false; adBreak({ type: 'reward', name: 'revive', beforeReward: s => s(), adViewed: () => { g = true; }, adDismissed: () => say('광고를 끝까지 봐야 부활할 수 있어요', 2000), adBreakDone: r => { const st = r && r.breakStatus; if (g || (st && st !== 'viewed' && st !== 'dismissed')) cb(); } }); return; } // 광고 준비 안 됨/오류면 그냥 지급
   cb();
 }
 

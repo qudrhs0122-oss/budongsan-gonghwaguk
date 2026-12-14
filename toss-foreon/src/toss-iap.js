@@ -38,7 +38,7 @@ function grant(kind, orderId) {
 }
 function applyNoads() {
   if (!own('noads')) return;
-  window.ADS_ON = true;
+  window.ADS_ON = true; window.__NOADS = true;
   window.adBreak = o => { if (o.type === 'reward') { try { o.adViewed && o.adViewed(); } catch (e) {} } try { o.adBreakDone && o.adBreakDone({ breakStatus: 'viewed' }); } catch (e) {} };
 }
 async function init() {

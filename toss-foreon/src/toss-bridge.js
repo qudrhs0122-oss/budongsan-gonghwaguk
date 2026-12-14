@@ -31,10 +31,17 @@ function adBreak(o) {
   if (k === 'reward' && o.beforeReward) o.beforeReward(go); else go();
 }
 function enable() {
+  if (window.__NOADS) return; // 광고 제거 구매자
   if (!(ids.reward || ids.inter) || !ok()) { window.ADS_ON = false; return; }
+  window.ADS_ON = true;
   load('inter'); load('reward');
   window.adBreak = adBreak; window.adConfig = () => {};
   try { if (typeof ADS !== 'undefined') { ADS.client = 'toss'; ADS.h5 = true; ADS.blocked = false; ADS.bannerSlot = ''; } } catch (e) {}
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enable); else enable();
+// 번들에 광고 ID가 없으면 aptgame.kr 서버(toss-ads.json)에서 받아옴 → 번들 재업로드 없이 광고를 켤 수 있음
+function start() {
+  if (ids.reward || ids.inter) return enable();
+  try { fetch('https://aptgame.kr/api/toss-ads?app=foreon', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => { if (c && (c.rewarded || c.interstitial)) { ids.reward = c.rewarded || ''; ids.inter = c.interstitial || ''; enable(); } }).catch(() => {}); } catch (e) {}
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 import './toss-iap.js';
