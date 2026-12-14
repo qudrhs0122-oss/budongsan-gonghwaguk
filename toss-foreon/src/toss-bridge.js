@@ -1,7 +1,9 @@
 // 토스 미니앱 전용: Google H5 광고 API(adBreak) 자리를 앱인토스 광고(loadFullScreenAd/showFullScreenAd)로 대신합니다.
 // ads.json 에 콘솔에서 발급받은 광고 그룹 ID가 있으면 두 게임 모두 실제 토스 광고를 쓰고, 비어 있으면 각 게임의 기본 동작(무료 지급 등)을 유지합니다.
-import { loadFullScreenAd, showFullScreenAd } from '@apps-in-toss/web-framework';
+import { loadFullScreenAd, showFullScreenAd, share } from '@apps-in-toss/web-framework';
 import cfg from '../ads.json';
+// 토스 공유 시트 (친구에게 공유하고 부활)
+window.tossShare = msg => { try { return Promise.resolve(share({ message: msg })); } catch (e) { return Promise.reject(e); } };
 
 const ids = { inter: cfg.interstitial || '', reward: cfg.rewarded || '' };
 const ready = { inter: false, reward: false };

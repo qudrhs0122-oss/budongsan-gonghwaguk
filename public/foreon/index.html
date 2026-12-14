@@ -959,7 +959,7 @@ function hiddenEnd() { state = 'end'; stat('win', 'hidden'); store.set('end_hidd
 function lose(text) {
   state = 'end'; stat('lose', 'f' + fuses); const E = ENDS[killer] || ENDS.ttd; store.set('end_' + (killer || 'ttd'), 1);
   end(`<div class="kick">${E[0]} · 등급 F (포레온 영구 거주자)</div><h2>${E[1]}</h2><p><b>${E[2]}</b><br><br>${text}<br>탈출 물품 ${fuses}/${NEED}개 · 버틴 시간 ${fmt(now)}</p>
-    ${revived ? '' : '<button class="btn y" id="bRevive">🎬 광고 보고 그 자리에서 부활 (❤️×2)</button>'}
+    ${revived ? '' : '<button class="btn y" id="bRevive">🎬 광고 보고 그 자리에서 부활 (❤️×2)</button><button class="btn y" id="bShareRev">💬 친구에게 공유하고 부활 (❤️×2)</button>'}
     <button class="btn" id="bAgain">🔁 처음부터 다시</button><button class="btn g" id="bShare">💬 친구에게 도전장 보내기</button><button class="btn g" id="bHome">처음으로</button>`, `🧟 올림픽파크포레온에서 탈출 물품 ${fuses}/${NEED}개까지 모으고 좀비가 됐어요… 너는 탈출할 수 있어?`);
 }
 function end(html, shareText) {
@@ -969,8 +969,22 @@ function end(html, shareText) {
   $('#bHome').onclick = () => { $('#sEnd').classList.remove('on'); $('#sTitle').classList.add('on'); state = 'title'; showBest(); };
   $('#bShare').onclick = () => share(shareText);
   try { window.IAPF && IAPF.bindEnd(); } catch (e) {}
-  if ($('#bRevive')) $('#bRevive').onclick = () => rewardAd(() => { revived = true; P.hp = 2; P.inv = 3; P.bat = Math.max(P.bat, 60); for (const z of Z) if (Math.hypot(z.x - P.x, z.y - P.y) < 6) { const p = freeTile(null, 12); Object.assign(z, mkWalker(p.x, p.y, z.dir)); z.st = 'wander'; }
-    $('#sEnd').classList.remove('on'); document.body.classList.add('playing'); $('#hud').style.display = 'flex'; state = 'play'; t0 = performance.now() - now * 1000; last = performance.now(); stat('revive'); say('🎬 부활! 근처 좀비가 흩어졌어요', 2000); });
+  if ($('#bShareRev')) $('#bShareRev').onclick = () => shareRevive(() => doRevive('share'));
+  if ($('#bRevive')) $('#bRevive').onclick = () => rewardAd(() => doRevive('ad'));
+}
+function doRevive(how) { { revived = true; P.hp = 2; P.inv = 3; P.bat = Math.max(P.bat, 60); for (const z of Z) if (Math.hypot(z.x - P.x, z.y - P.y) < 6) { const p = freeTile(null, 12); Object.assign(z, mkWalker(p.x, p.y, z.dir)); z.st = 'wander'; }
+    $('#sEnd').classList.remove('on'); document.body.classList.add('playing'); $('#hud').style.display = 'flex'; state = 'play'; t0 = performance.now() - now * 1000; last = performance.now(); stat('revive', how); say(how === 'share' ? '💬 공유 고마워요! 부활! 근처 좀비가 흩어졌어요' : '🎬 부활! 근처 좀비가 흩어졌어요', 2000); }
+}
+// 친구에게 공유하고 부활: 토스 안에선 토스 공유 시트(window.tossShare), 밖에선 기기 공유 시트/링크 복사
+function shareRevive(cb) {
+  const text = `🧟 포레온 단지에 좀비가… 나 방금 잡혔어. 너는 둔촌동역까지 탈출할 수 있어?\nhttps://aptgame.kr/toss/foreon`;
+  let done = false; const fin = () => { if (!done) { done = true; cb(); } };
+  try {
+    if (window.tossShare) { window.tossShare(text).then(fin, fin); return; }
+    if (navigator.share) { navigator.share({ title: '올림픽파크포레온에서 탈출하기', text }).then(fin, () => say('공유를 완료하면 부활할 수 있어요', 1800)); return; }
+    navigator.clipboard.writeText(text).then(() => { say('📋 링크를 복사했어요! 친구에게 보내 주세요', 2000); fin(); }, fin);
+  } catch (e) { fin(); }
+  stat('share', 'revive');
 }
 function share(text) {
   const url = 'https://aptgame.kr/foreon/', all = text + '\n' + url;
