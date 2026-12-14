@@ -345,7 +345,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/foreon') { res.writeHead(301, { Location: '/foreon/' }); return res.end(); }
   if (p === '/sashin') { res.writeHead(301, { Location: '/sashin/' }); return res.end(); }
   if (p === '/toss') { res.writeHead(301, { Location: '/toss/' }); return res.end(); }
-  if (p === '/toss/johapjang' || p === '/toss/foreon') { res.writeHead(301, { Location: p + '/' }); return res.end(); }
+  if (p === '/toss/johapjang' || p === '/toss/foreon') p = p + '/index.html'; // 카톡 미리보기 크롤러가 리다이렉트 없이 바로 OG를 읽도록
   if (p === '/seoul') { res.writeHead(301, { Location: '/seoul/' }); return res.end(); }
   if (req.method === 'GET' && (p.endsWith('/') || p.endsWith('.html')) && !p.startsWith('/hq') && !p.startsWith('/toss')) { try { countVisit(req, p); } catch (e) {} }
   if (p.startsWith('/johapjang/') && !p.includes('..')) {
