@@ -112,13 +112,19 @@ function checkLogin(id, pw) {
   const h = crypto.scryptSync(String(pw), Buffer.from(salt, 'hex'), 32, { N: 16384, r: 8, p: 1 });
   return crypto.timingSafeEqual(h, Buffer.from(hash, 'hex'));
 }
-function setOwner(res) { const t = Date.now().toString(36); res.setHeader('Set-Cookie', `apt_ceo=${t}.${sign(t)}; Max-Age=${30 * 86400}; Path=/; HttpOnly; Secure; SameSite=Lax`); }
+function setOwner(res) { const t = Date.now().toString(36); res.setHeader('Set-Cookie', `apt_ceo=${t}.${sign(t)}; Max-Age=${365 * 86400}; Path=/; HttpOnly; Secure; SameSite=Lax`); }
 const LOGIN_HTML = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AGENT HQ · 로그인</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070b14;color:#e6ecff;font:15px system-ui,'Noto Sans KR',sans-serif}form{box-sizing:border-box;width:min(340px,90vw);background:#0d1424;border:1px solid #1e2a44;border-radius:16px;padding:26px}h1{font:800 18px ui-monospace,monospace;letter-spacing:2px;margin:0 0 4px}p{color:#7d8bab;font-size:12px;margin:0 0 18px}input{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #1e2a44;background:#0a1120;color:#e6ecff;font-size:15px}button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#2ee6a6;color:#04140e;font-weight:800;font-size:15px;cursor:pointer}#e{color:#ff5d6c;font-size:12px;min-height:16px;margin-top:8px}</style></head>
 <body><form id="f"><h1>🏢 AGENT HQ</h1><p>부동산공화국 게임즈 · 대표 전용</p><input id="i" placeholder="아이디" autocomplete="username"><input id="w" type="password" placeholder="비밀번호" autocomplete="current-password"><button>로그인</button><div id="e"></div></form>
 <script>document.getElementById('f').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/hq/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:document.getElementById('i').value,pw:document.getElementById('w').value})});if(r.ok)location.href='/hq/';else{const j=await r.json().catch(()=>({}));document.getElementById('e').textContent=j.error||'로그인 실패';}};</script></body></html>`;
+function linkHash() { try { return JSON.parse(fs.readFileSync(require('path').join(__dirname, 'company', 'hq-link.json'), 'utf8')).sha256 || ''; } catch (e) { return ''; } }
 function gate(rq, res, p) { // /hq/ 페이지와 /api/hq 데이터는 로그인한 사람만
   if (isOwner(rq)) return false;
+  // 사장님 전용 바로가기 링크(/hq/?k=…): 한 번 열면 1년 동안 로그인 없이 바로 들어감
+  try { const k = new URL(rq.url, 'http://x').searchParams.get('k'); const h = linkHash();
+    if (k && h && crypto.createHash('sha256').update(k).digest('hex') === h) { const t = Date.now().toString(36);
+      res.setHeader('Set-Cookie', `apt_ceo=${t}.${sign(t)}; Max-Age=${365 * 86400}; Path=/; HttpOnly; Secure; SameSite=Lax`);
+      res.writeHead(302, { Location: '/hq/', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); res.end(); return true; } } catch (e) {}
   if (p === '/api/hq') { json(res, 401, { error: 'login' }); return true; }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); res.end(LOGIN_HTML); return true;
 }
