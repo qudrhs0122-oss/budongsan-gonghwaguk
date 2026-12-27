@@ -98,6 +98,8 @@ async function publish(d) {
   const pl = await thGet(`/v1.0/${p.j.id}`, { fields: 'permalink', access_token: tk });
   return { media: p.j.id, url: (pl.j && pl.j.permalink) || '' };
 }
+// 사장님 지시로 자동 게시 일시정지: company/threads-pause.json 의 paused:true (반응 수집·토큰 갱신은 계속)
+function autoPaused() { try { return !!JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'company', 'threads-pause.json'), 'utf8')).paused; } catch (e) { return false; } }
 async function tick() {
   if (busy || !S.conn || !token()) return; busy = true;
   try {
@@ -107,7 +109,7 @@ async function tick() {
       const r = await thGet('/refresh_access_token', { grant_type: 'th_refresh_token', access_token: token() });
       if (r.j && r.j.access_token) { S.conn.enc = enc(r.j.access_token); S.conn.refreshedAt = now; await save(); }
     }
-    if ((process.env.THREADS_AUTO || 'on') !== 'off') {
+    if ((process.env.THREADS_AUTO || 'on') !== 'off' && !autoPaused()) {
       const h = new Date(now + 9 * 3600e3).getUTCHours();
       const today = Object.values(S.posted).filter(p => p.at && kstDay(p.at) === kstDay(now) && p.media).length;
       const due = drafts().filter(d => d.status === '게시대기' && d.post && d.when && d.when <= now && now - d.when < 2 * 864e5 && (!S.posted[d.id] || (S.posted[d.id].err && (S.posted[d.id].tries || 0) < 3 && now - S.posted[d.id].at > 30 * 60e3))).sort((a, b) => a.when - b.when)[0];
@@ -194,7 +196,7 @@ async function handle(req, res, url) {
 function status() {
   const posted = {};
   for (const [k, v] of Object.entries(S.posted)) posted[k] = { at: v.at || null, url: v.url || '', err: v.err || '', stat: v.stat || null, pending: !!v.pending };
-  return { ready: !!(APP_ID && APP_SECRET), connected: !!(S.conn && S.conn.uid), username: S.conn ? S.conn.username : '', auto: (process.env.THREADS_AUTO || 'on') !== 'off', daily: +(process.env.THREADS_DAILY || 3), posted };
+  return { ready: !!(APP_ID && APP_SECRET), connected: !!(S.conn && S.conn.uid), username: S.conn ? S.conn.username : '', auto: (process.env.THREADS_AUTO || 'on') !== 'off' && !autoPaused(), paused: autoPaused(), daily: +(process.env.THREADS_DAILY || 3), posted };
 }
 
 async function start() {
